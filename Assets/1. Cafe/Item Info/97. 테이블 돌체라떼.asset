@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02e1b02b4a8be0949bfae782b01e8ce5, type: 3}
+  m_Name: "97. \uD14C\uC774\uBE14 \uB3CC\uCCB4\uB77C\uB5BC"
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  id: 97
+  itemSprite: {fileID: 403452987251913045, guid: daf0d11c017863e429d4809f1a259f88, type: 3}
+  itemName: "97. \uD14C\uC774\uBE14 \uB3CC\uCCB4\uB77C\uB5BC"
+  itemPrice: 0
+  stackable: 0
+  stackAmount: 0
+  canSeperate: 0
+  remainItem: {fileID: 0}
+  trashItem: {fileID: 0}
+  canTrim: 0
+  trimItem: {fileID: 0}
+  canBake: 0
+  bakeItem: {fileID: 0}
+  hasBeforeSprite: 0
+  beforeSprite: {fileID: 0}
+  bringItem: {fileID: 0}
+  canLift: 0
+  liftItem: {fileID: 0}
+  baseItem: {fileID: 0}
+  canCoffeeMachine: 0
+  afterItem: {fileID: 0}
+  isFinished: 0
+  finishItem: {fileID: 0}
+  isAfterEat: 0
+  afterEatItem: {fileID: 11400000, guid: 92644046164260c4fb676e5b5ce3765b, type: 2}

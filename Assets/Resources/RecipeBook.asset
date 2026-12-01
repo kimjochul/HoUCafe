@@ -1,0 +1,308 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca5640c37f1f67d49a921aca776433f2, type: 3}
+  m_Name: RecipeBook
+  m_EditorClassIdentifier: Assembly-CSharp::RecipeBook
+  processes:
+  - stations: 4
+    input: {fileID: 11400000, guid: d96bc2dfff975824fb4f5809f2c6b661, type: 2}
+    output: {fileID: 11400000, guid: c0ded0f8a4712ea41aa706d4523897c8, type: 2}
+    leftInHand: {fileID: 0}
+  - stations: 4
+    input: {fileID: 11400000, guid: e44ffc3dac3e82641a2b3b869bae3d94, type: 2}
+    output: {fileID: 11400000, guid: 777ec94567186cd4cb376c2c1d2374e2, type: 2}
+    leftInHand: {fileID: 0}
+  - stations: 4
+    input: {fileID: 11400000, guid: e6b0d5b1f197d654f8d2f6aa70e0652e, type: 2}
+    output: {fileID: 11400000, guid: c2d6c0e71607056488c9212bb76329b9, type: 2}
+    leftInHand: {fileID: 0}
+  - stations: 2
+    input: {fileID: 11400000, guid: d3ff8d884720a404b9cfc9ba06d47565, type: 2}
+    output: {fileID: 11400000, guid: 0fb1f3248d17c8948a87e4dc025e0831, type: 2}
+    leftInHand: {fileID: 0}
+  - stations: 2
+    input: {fileID: 11400000, guid: 39ed75436bc854a48812ca1ea83b8386, type: 2}
+    output: {fileID: 11400000, guid: 0a4d987fe6a14d247bfb980bf7100280, type: 2}
+    leftInHand: {fileID: 0}
+  - stations: 2
+    input: {fileID: 11400000, guid: 15ec65aaac841a249ab5b095aa3f87cf, type: 2}
+    output: {fileID: 11400000, guid: c8418894bb45e7849bcd37d1260f7e46, type: 2}
+    leftInHand: {fileID: 0}
+  - stations: 2
+    input: {fileID: 11400000, guid: 027cabb3876980f4b960a279d5854b25, type: 2}
+    output: {fileID: 11400000, guid: 22df683bac9aa4b4cb414c8363d4d343, type: 2}
+    leftInHand: {fileID: 0}
+  - stations: 2
+    input: {fileID: 11400000, guid: c1e10444316eb91409a80a68798791ba, type: 2}
+    output: {fileID: 11400000, guid: a387665e0f758d84fbcf89020586fddb, type: 2}
+    leftInHand: {fileID: 0}
+  - stations: 2
+    input: {fileID: 11400000, guid: 57c44c25142f5cc4c9f58a7e4e1a92cd, type: 2}
+    output: {fileID: 11400000, guid: e047ed6214047ce458536ea4e3c2ae48, type: 2}
+    leftInHand: {fileID: 0}
+  - stations: 2
+    input: {fileID: 11400000, guid: 22df683bac9aa4b4cb414c8363d4d343, type: 2}
+    output: {fileID: 11400000, guid: d96bc2dfff975824fb4f5809f2c6b661, type: 2}
+    leftInHand: {fileID: 0}
+  - stations: 2
+    input: {fileID: 11400000, guid: c0ded0f8a4712ea41aa706d4523897c8, type: 2}
+    output: {fileID: 11400000, guid: 6cc49dd1e2968e343893ec9f0108d5d9, type: 2}
+    leftInHand: {fileID: 0}
+  - stations: 2
+    input: {fileID: 11400000, guid: f40cf2663f3d44e4395dfba63ca9ad53, type: 2}
+    output: {fileID: 11400000, guid: 2de4080ec3bc9e042a57954d84c21007, type: 2}
+    leftInHand: {fileID: 0}
+  - stations: 2
+    input: {fileID: 11400000, guid: 2575aa6ffdedcc24aa71dbe96b8d9dc0, type: 2}
+    output: {fileID: 11400000, guid: 99aab969e6b37e64caed6559e6cea93b, type: 2}
+    leftInHand: {fileID: 0}
+  - stations: 2
+    input: {fileID: 11400000, guid: 777ec94567186cd4cb376c2c1d2374e2, type: 2}
+    output: {fileID: 11400000, guid: f4064e185f264d240b817c5fc5b9d351, type: 2}
+    leftInHand: {fileID: 0}
+  - stations: 2
+    input: {fileID: 11400000, guid: d429534b25df1a8459d2b2105fa44e1c, type: 2}
+    output: {fileID: 11400000, guid: 8aa0fe906fef34f44b98053a785c311a, type: 2}
+    leftInHand: {fileID: 0}
+  - stations: 3
+    input: {fileID: 11400000, guid: e87181c63a832224aaeb64150b91a057, type: 2}
+    output: {fileID: 11400000, guid: c1e10444316eb91409a80a68798791ba, type: 2}
+    leftInHand: {fileID: 11400000, guid: 7d84023e8e85a95418fcd13aa22a0150, type: 2}
+  - stations: 1
+    input: {fileID: 11400000, guid: 31023d337be03da4fb75f9288a0cc253, type: 2}
+    output: {fileID: 11400000, guid: e358a3b755dd5dd4fae5e978c2f6f10b, type: 2}
+    leftInHand: {fileID: 11400000, guid: 060c06f1eae16954daea207d3faeba80, type: 2}
+  - stations: 3
+    input: {fileID: 11400000, guid: bd0fc5c55ac2b9a45b58fbb024a5d776, type: 2}
+    output: {fileID: 11400000, guid: 2575aa6ffdedcc24aa71dbe96b8d9dc0, type: 2}
+    leftInHand: {fileID: 11400000, guid: 5503cc7bd418a0543b436aac309bc85a, type: 2}
+  - stations: 3
+    input: {fileID: 11400000, guid: 91950436e87733340b4caef548a12552, type: 2}
+    output: {fileID: 11400000, guid: 57c44c25142f5cc4c9f58a7e4e1a92cd, type: 2}
+    leftInHand: {fileID: 11400000, guid: 4ceaa4cefc308e4459192424fc06eeec, type: 2}
+  - stations: 8
+    input: {fileID: 11400000, guid: 1dd7362648117bf4a9754f8576efcf01, type: 2}
+    output: {fileID: 11400000, guid: cfa04955668b0f645a0bfc60b61bc577, type: 2}
+    leftInHand: {fileID: 0}
+  - stations: 16
+    input: {fileID: 11400000, guid: a0c2f3d7524dedd4ab06cafdf2959c4f, type: 2}
+    output: {fileID: 11400000, guid: f58ba9820ed60d8449432dd799cdb9f9, type: 2}
+    leftInHand: {fileID: 0}
+  combines:
+  - station: 1
+    a: {fileID: 11400000, guid: 7712c1e043adcc84bbbab0caf5ec7aa2, type: 2}
+    b: {fileID: 11400000, guid: 5e26c21329e62f34281e59a607da3366, type: 2}
+    result: {fileID: 11400000, guid: 4090fc570dcdb6444a43308bfd6bd44d, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 4090fc570dcdb6444a43308bfd6bd44d, type: 2}
+    b: {fileID: 11400000, guid: dadfcd98f3a7c2143a6c383c945ba718, type: 2}
+    result: {fileID: 11400000, guid: 71760e08857132741abe467693aa7dea, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 7712c1e043adcc84bbbab0caf5ec7aa2, type: 2}
+    b: {fileID: 11400000, guid: e6a7713df5135914988d3db10ff8b71f, type: 2}
+    result: {fileID: 11400000, guid: aa0921882e7d61a4786fb9294bac0afa, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 2de4080ec3bc9e042a57954d84c21007, type: 2}
+    b: {fileID: 11400000, guid: e0b66f93b6e3f2d4191265973cf6fc42, type: 2}
+    result: {fileID: 11400000, guid: 3acf81f9e8854c246b11d2a35de205e4, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 3acf81f9e8854c246b11d2a35de205e4, type: 2}
+    b: {fileID: 11400000, guid: 6cc49dd1e2968e343893ec9f0108d5d9, type: 2}
+    result: {fileID: 11400000, guid: 6602fe5be87fa51478dbdbcec4c84a5d, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 6602fe5be87fa51478dbdbcec4c84a5d, type: 2}
+    b: {fileID: 11400000, guid: 6cc49dd1e2968e343893ec9f0108d5d9, type: 2}
+    result: {fileID: 11400000, guid: 0eb2ed9341b636c4b933cff88118e424, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 412441bcf139f4f4e96f0bb755170b41, type: 2}
+    b: {fileID: 11400000, guid: 3505484682a6b6e4ab6e5ca433f307d1, type: 2}
+    result: {fileID: 11400000, guid: 0885c68b4137555408c92246316ad028, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 0885c68b4137555408c92246316ad028, type: 2}
+    b: {fileID: 11400000, guid: e6a7713df5135914988d3db10ff8b71f, type: 2}
+    result: {fileID: 11400000, guid: bcbca740042b5fa47938fc25f9811de3, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: c8afd1c22d959664ca49aa4e5378b5e4, type: 2}
+    b: {fileID: 11400000, guid: ebcc352f6563e5d4ca03a8dd55ce10de, type: 2}
+    result: {fileID: 11400000, guid: f5296b90fff46814fac01fd33f3b3e43, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: f5296b90fff46814fac01fd33f3b3e43, type: 2}
+    b: {fileID: 11400000, guid: cf0bd8f1c5389da4ab9f4305c5969289, type: 2}
+    result: {fileID: 11400000, guid: 7b5a47b86f539be4f9cf79f3c4b5c222, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 7b5a47b86f539be4f9cf79f3c4b5c222, type: 2}
+    b: {fileID: 11400000, guid: dc3c3bc50c6afc3418eb0e03ebd0bc9e, type: 2}
+    result: {fileID: 11400000, guid: 5a76ba67d11e66b47976d5e7179ccc67, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 5a76ba67d11e66b47976d5e7179ccc67, type: 2}
+    b: {fileID: 11400000, guid: 0a4d987fe6a14d247bfb980bf7100280, type: 2}
+    result: {fileID: 11400000, guid: 563eb70307975a74bb509c0df6094d79, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: af3d6c1af173bc446913d8407808006a, type: 2}
+    b: {fileID: 11400000, guid: 1cae1a853563af243956e1bbc19ba812, type: 2}
+    result: {fileID: 11400000, guid: 06b1c3b1bf40d7f4aa1a55dd9fea107f, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 06b1c3b1bf40d7f4aa1a55dd9fea107f, type: 2}
+    b: {fileID: 11400000, guid: cf0bd8f1c5389da4ab9f4305c5969289, type: 2}
+    result: {fileID: 11400000, guid: c451137dacaa8ab439195ffcc82360bd, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: c451137dacaa8ab439195ffcc82360bd, type: 2}
+    b: {fileID: 11400000, guid: 6965120c96cd63b4180983540d00b73c, type: 2}
+    result: {fileID: 11400000, guid: af87b29fe38012f4880fdd8178232251, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: af87b29fe38012f4880fdd8178232251, type: 2}
+    b: {fileID: 11400000, guid: 35dd9956d9ceb8342a1113911f20d0ce, type: 2}
+    result: {fileID: 11400000, guid: c90cd84e7bf9758489f049849162cf62, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: c90cd84e7bf9758489f049849162cf62, type: 2}
+    b: {fileID: 11400000, guid: 9de711a6c733b1a44a3fc2362aef61f8, type: 2}
+    result: {fileID: 11400000, guid: d751d56f4f951774ebdb6ca710764b33, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: c8afd1c22d959664ca49aa4e5378b5e4, type: 2}
+    b: {fileID: 11400000, guid: ade40ac35c531b7489ca62d4fb97d31a, type: 2}
+    result: {fileID: 11400000, guid: 0c29339aa487d084ab052d8d25b8aca1, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 0c29339aa487d084ab052d8d25b8aca1, type: 2}
+    b: {fileID: 11400000, guid: cf0bd8f1c5389da4ab9f4305c5969289, type: 2}
+    result: {fileID: 11400000, guid: e5d81de4a08a9b94d98073662e9d6eee, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: e5d81de4a08a9b94d98073662e9d6eee, type: 2}
+    b: {fileID: 11400000, guid: 6965120c96cd63b4180983540d00b73c, type: 2}
+    result: {fileID: 11400000, guid: f13f677761c9e0d40b51c4b3f6d0a016, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: f13f677761c9e0d40b51c4b3f6d0a016, type: 2}
+    b: {fileID: 11400000, guid: c8418894bb45e7849bcd37d1260f7e46, type: 2}
+    result: {fileID: 11400000, guid: 184ec282b54de1f4e888920bf38d22b4, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: c8afd1c22d959664ca49aa4e5378b5e4, type: 2}
+    b: {fileID: 11400000, guid: 08f27efed728d174592d1a0feb80fb35, type: 2}
+    result: {fileID: 11400000, guid: a4ee426d3fa6e004797a63c4afc3f1c8, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: a4ee426d3fa6e004797a63c4afc3f1c8, type: 2}
+    b: {fileID: 11400000, guid: cf0bd8f1c5389da4ab9f4305c5969289, type: 2}
+    result: {fileID: 11400000, guid: 37996fe847ad6ef4ea6834ed697d5aab, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 37996fe847ad6ef4ea6834ed697d5aab, type: 2}
+    b: {fileID: 11400000, guid: dc3c3bc50c6afc3418eb0e03ebd0bc9e, type: 2}
+    result: {fileID: 11400000, guid: 0221a26a611a2094e9f09a9c2f43474f, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 0221a26a611a2094e9f09a9c2f43474f, type: 2}
+    b: {fileID: 11400000, guid: cfa04955668b0f645a0bfc60b61bc577, type: 2}
+    result: {fileID: 11400000, guid: b20038066ca319649babfdd3deca5202, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: d96bc2dfff975824fb4f5809f2c6b661, type: 2}
+    b: {fileID: 11400000, guid: 39ed75436bc854a48812ca1ea83b8386, type: 2}
+    result: {fileID: 11400000, guid: e44ffc3dac3e82641a2b3b869bae3d94, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: f4064e185f264d240b817c5fc5b9d351, type: 2}
+    b: {fileID: 11400000, guid: 0a4d987fe6a14d247bfb980bf7100280, type: 2}
+    result: {fileID: 11400000, guid: 7bfb9af3b62651e49aa85226eec3a036, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 7bfb9af3b62651e49aa85226eec3a036, type: 2}
+    b: {fileID: 11400000, guid: 57c44c25142f5cc4c9f58a7e4e1a92cd, type: 2}
+    result: {fileID: 11400000, guid: a7e025bb0f62a024593ffb4507cf9d0c, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: a7e025bb0f62a024593ffb4507cf9d0c, type: 2}
+    b: {fileID: 11400000, guid: 39ed75436bc854a48812ca1ea83b8386, type: 2}
+    result: {fileID: 11400000, guid: 65dabbef22507a14f8e332f4116625e7, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 65dabbef22507a14f8e332f4116625e7, type: 2}
+    b: {fileID: 11400000, guid: 39ed75436bc854a48812ca1ea83b8386, type: 2}
+    result: {fileID: 11400000, guid: d429534b25df1a8459d2b2105fa44e1c, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 99aab969e6b37e64caed6559e6cea93b, type: 2}
+    b: {fileID: 11400000, guid: c5e469dcbc169104b9d040baaa3b98c6, type: 2}
+    result: {fileID: 11400000, guid: e6b0d5b1f197d654f8d2f6aa70e0652e, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: c2d6c0e71607056488c9212bb76329b9, type: 2}
+    b: {fileID: 11400000, guid: 9de711a6c733b1a44a3fc2362aef61f8, type: 2}
+    result: {fileID: 11400000, guid: 32790b3aeb6ffe142b662cbc5c19d62d, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: af3d6c1af173bc446913d8407808006a, type: 2}
+    b: {fileID: 11400000, guid: 0a4d987fe6a14d247bfb980bf7100280, type: 2}
+    result: {fileID: 11400000, guid: 02622151ea69e454bb9a8cb47b6bb570, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 02622151ea69e454bb9a8cb47b6bb570, type: 2}
+    b: {fileID: 11400000, guid: 35dd9956d9ceb8342a1113911f20d0ce, type: 2}
+    result: {fileID: 11400000, guid: ea9aac8364989f24190d693c98037130, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: ea9aac8364989f24190d693c98037130, type: 2}
+    b: {fileID: 11400000, guid: ebcc352f6563e5d4ca03a8dd55ce10de, type: 2}
+    result: {fileID: 11400000, guid: b8e2d4a4bc8b5454885f954b96639efd, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: b8e2d4a4bc8b5454885f954b96639efd, type: 2}
+    b: {fileID: 11400000, guid: 0a4d987fe6a14d247bfb980bf7100280, type: 2}
+    result: {fileID: 11400000, guid: d9719690db83eef4ba9d7b0be2468650, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: d9719690db83eef4ba9d7b0be2468650, type: 2}
+    b: {fileID: 11400000, guid: 57c44c25142f5cc4c9f58a7e4e1a92cd, type: 2}
+    result: {fileID: 11400000, guid: 1adaec86b5d3d42489cfb5d6b7879d24, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 1adaec86b5d3d42489cfb5d6b7879d24, type: 2}
+    b: {fileID: 11400000, guid: 0a4d987fe6a14d247bfb980bf7100280, type: 2}
+    result: {fileID: 11400000, guid: 96bfbeab6ed815044a2219c16d046703, type: 2}
+  - station: 1
+    a: {fileID: 11400000, guid: 96bfbeab6ed815044a2219c16d046703, type: 2}
+    b: {fileID: 11400000, guid: 918fbb65c71bec849a0ef2c944cf34f8, type: 2}
+    result: {fileID: 11400000, guid: 48901ffc1e3cf1d44bf53fcb3e05783f, type: 2}
+  - station: 32
+    a: {fileID: 11400000, guid: fdb219a64b9f0db4aa9fca24da59ff89, type: 2}
+    b: {fileID: 11400000, guid: a387665e0f758d84fbcf89020586fddb, type: 2}
+    result: {fileID: 11400000, guid: 0fd5cc951d2dbac49b4aa07da856a11a, type: 2}
+  - station: 32
+    a: {fileID: 11400000, guid: 0fd5cc951d2dbac49b4aa07da856a11a, type: 2}
+    b: {fileID: 11400000, guid: 0fb1f3248d17c8948a87e4dc025e0831, type: 2}
+    result: {fileID: 11400000, guid: 4bada998391495045bd3860cfba819bc, type: 2}
+  - station: 32
+    a: {fileID: 11400000, guid: 4bada998391495045bd3860cfba819bc, type: 2}
+    b: {fileID: 11400000, guid: e358a3b755dd5dd4fae5e978c2f6f10b, type: 2}
+    result: {fileID: 11400000, guid: 70809c2c67d9c2d4aaa5b42a6e7fa738, type: 2}
+  - station: 32
+    a: {fileID: 11400000, guid: 4bada998391495045bd3860cfba819bc, type: 2}
+    b: {fileID: 11400000, guid: 31023d337be03da4fb75f9288a0cc253, type: 2}
+    result: {fileID: 11400000, guid: 70809c2c67d9c2d4aaa5b42a6e7fa738, type: 2}
+  - station: 32
+    a: {fileID: 11400000, guid: fdb219a64b9f0db4aa9fca24da59ff89, type: 2}
+    b: {fileID: 11400000, guid: 99aab969e6b37e64caed6559e6cea93b, type: 2}
+    result: {fileID: 11400000, guid: 528b9205f2b35e747a577e63820d668d, type: 2}
+  - station: 32
+    a: {fileID: 11400000, guid: fdb219a64b9f0db4aa9fca24da59ff89, type: 2}
+    b: {fileID: 11400000, guid: bd0fc5c55ac2b9a45b58fbb024a5d776, type: 2}
+    result: {fileID: 11400000, guid: 2ef8bcf3755d1284bbc92b10d6df2a84, type: 2}
+  - station: 32
+    a: {fileID: 11400000, guid: fdb219a64b9f0db4aa9fca24da59ff89, type: 2}
+    b: {fileID: 11400000, guid: 2575aa6ffdedcc24aa71dbe96b8d9dc0, type: 2}
+    result: {fileID: 11400000, guid: 2ef8bcf3755d1284bbc92b10d6df2a84, type: 2}
+  - station: 32
+    a: {fileID: 11400000, guid: fdb219a64b9f0db4aa9fca24da59ff89, type: 2}
+    b: {fileID: 11400000, guid: e358a3b755dd5dd4fae5e978c2f6f10b, type: 2}
+    result: {fileID: 11400000, guid: 297ed6f630f06654faf7f887b6f85fc8, type: 2}
+  - station: 32
+    a: {fileID: 11400000, guid: fdb219a64b9f0db4aa9fca24da59ff89, type: 2}
+    b: {fileID: 11400000, guid: 31023d337be03da4fb75f9288a0cc253, type: 2}
+    result: {fileID: 11400000, guid: 297ed6f630f06654faf7f887b6f85fc8, type: 2}
+  - station: 32
+    a: {fileID: 11400000, guid: fdb219a64b9f0db4aa9fca24da59ff89, type: 2}
+    b: {fileID: 11400000, guid: 095a96fbb2f76104bbd66f3104a5f401, type: 2}
+    result: {fileID: 11400000, guid: 01076b83f171ecc4f910840074c00553, type: 2}
+  - station: 32
+    a: {fileID: 11400000, guid: 53485ca3d0efe4346a8a51a8d013a709, type: 2}
+    b: {fileID: 11400000, guid: bd0fc5c55ac2b9a45b58fbb024a5d776, type: 2}
+    result: {fileID: 11400000, guid: 310c33b853c0f114eac9af09ca1a9dd6, type: 2}
+  - station: 32
+    a: {fileID: 11400000, guid: 53485ca3d0efe4346a8a51a8d013a709, type: 2}
+    b: {fileID: 11400000, guid: 0fb1f3248d17c8948a87e4dc025e0831, type: 2}
+    result: {fileID: 11400000, guid: 096d3e4fe7277f24d881501378cd1dc6, type: 2}
+  - station: 32
+    a: {fileID: 11400000, guid: 096d3e4fe7277f24d881501378cd1dc6, type: 2}
+    b: {fileID: 11400000, guid: dd8c71d9f5745424b9779e9020403040, type: 2}
+    result: {fileID: 11400000, guid: 641031749b354ff4286ddca0f49cc756, type: 2}

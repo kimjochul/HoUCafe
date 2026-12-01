@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ad17a560f363774d9b797bdec84ade6, type: 3}
+  m_Name: "220. \uBB3C_\uB2F9\uADFC \uB0C4\uBE44 (32x48)"
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  id: 220
+  itemName: "220. \uBB3C_\uB2F9\uADFC \uB0C4\uBE44 (32x48)"
+  itemSprite: {fileID: 3144873732508339100, guid: 1ebe1555cd414d64fb859f75bf2a680a, type: 3}
+  itemPrice: 0
+  stackable: 0
+  stackAmount: 0
+  liftForm: {fileID: 11400000, guid: 780ff5028cec715468576dd937826852, type: 2}
+  contents: {fileID: 0}
+  emptyForm: {fileID: 11400000, guid: 3e44d3b83c755ed45b8b748aa9d648fa, type: 2}
+  isRuined: 0
+  cookingSprite: {fileID: 0}
+  kind: 1
+  ruinedForm: {fileID: 0}

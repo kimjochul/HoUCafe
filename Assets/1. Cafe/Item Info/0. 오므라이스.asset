@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e45a507c84239784daa741741d3b5873, type: 3}
+  m_Name: "0. \uC624\uBBC0\uB77C\uC774\uC2A4"
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  id: 0
+  itemName: "0. \uC624\uBBC0\uB77C\uC774\uC2A4"
+  itemSprite: {fileID: -5640578716395332587, guid: bb477aee5d0602447bf04ebcc1eef6a1, type: 3}
+  itemPrice: 20000
+  stackable: 0
+  stackAmount: 0
+  servedForm: {fileID: 11400000, guid: e7b1513e8a67947478f14a4602e0b0f7, type: 2}
+  leftover: {fileID: 11400000, guid: b562bf33c5c1870408bbddbd1e0a09ef, type: 2}

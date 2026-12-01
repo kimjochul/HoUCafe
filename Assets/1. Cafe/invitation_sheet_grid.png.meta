@@ -1,0 +1,1861 @@
+fileFormatVersion: 2
+guid: 0b193ee4474db0840bfb8b691c2946c6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7290318592786586624
+    second: invitation_sheet_grid_0
+  - first:
+      213: 6492568968116132803
+    second: invitation_sheet_grid_1
+  - first:
+      213: -163684453153824275
+    second: invitation_sheet_grid_2
+  - first:
+      213: 5184156784808917217
+    second: invitation_sheet_grid_3
+  - first:
+      213: -1485893465337737642
+    second: invitation_sheet_grid_4
+  - first:
+      213: -8220300932204303566
+    second: invitation_sheet_grid_5
+  - first:
+      213: 4348093365212118300
+    second: invitation_sheet_grid_6
+  - first:
+      213: 4705073317210354624
+    second: invitation_sheet_grid_7
+  - first:
+      213: -7502494906235312827
+    second: invitation_sheet_grid_8
+  - first:
+      213: 6056168047933196914
+    second: invitation_sheet_grid_9
+  - first:
+      213: -7723030446035734170
+    second: invitation_sheet_grid_10
+  - first:
+      213: -842003943740197920
+    second: invitation_sheet_grid_11
+  - first:
+      213: -3549073620542716365
+    second: invitation_sheet_grid_12
+  - first:
+      213: -8078930940251137539
+    second: invitation_sheet_grid_13
+  - first:
+      213: -2451040741419238593
+    second: invitation_sheet_grid_14
+  - first:
+      213: -1391139269616713818
+    second: invitation_sheet_grid_15
+  - first:
+      213: -4396249855446565997
+    second: invitation_sheet_grid_16
+  - first:
+      213: 197428205530399216
+    second: invitation_sheet_grid_17
+  - first:
+      213: -5832563373781535870
+    second: invitation_sheet_grid_18
+  - first:
+      213: 2792317519055464691
+    second: invitation_sheet_grid_19
+  - first:
+      213: -2629317098455682339
+    second: invitation_sheet_grid_20
+  - first:
+      213: -8664337082351702729
+    second: invitation_sheet_grid_21
+  - first:
+      213: 3114472106547158549
+    second: invitation_sheet_grid_22
+  - first:
+      213: -1748223861905058832
+    second: invitation_sheet_grid_23
+  - first:
+      213: 1814704677217225024
+    second: invitation_sheet_grid_24
+  - first:
+      213: 4069291182465420854
+    second: invitation_sheet_grid_25
+  - first:
+      213: -6545840687058598754
+    second: invitation_sheet_grid_26
+  - first:
+      213: 2900924293240808447
+    second: invitation_sheet_grid_27
+  - first:
+      213: 8200854759585457226
+    second: invitation_sheet_grid_28
+  - first:
+      213: 3879217225634452185
+    second: invitation_sheet_grid_29
+  - first:
+      213: -3379360972812669531
+    second: invitation_sheet_grid_30
+  - first:
+      213: 4109529334891252026
+    second: invitation_sheet_grid_31
+  - first:
+      213: -1609143654102109402
+    second: invitation_sheet_grid_32
+  - first:
+      213: -7991361695438796718
+    second: invitation_sheet_grid_33
+  - first:
+      213: -3913312881450726068
+    second: invitation_sheet_grid_34
+  - first:
+      213: 6882395325121435583
+    second: invitation_sheet_grid_35
+  - first:
+      213: -5018407727363836749
+    second: invitation_sheet_grid_36
+  - first:
+      213: -6035949440257824472
+    second: invitation_sheet_grid_37
+  - first:
+      213: -3598975091957118891
+    second: invitation_sheet_grid_38
+  - first:
+      213: 8713648393430880137
+    second: invitation_sheet_grid_39
+  - first:
+      213: 7407442882857043965
+    second: invitation_sheet_grid_40
+  - first:
+      213: 7496928469958187734
+    second: invitation_sheet_grid_41
+  - first:
+      213: 6540979501341003257
+    second: invitation_sheet_grid_42
+  - first:
+      213: -6190737313260932776
+    second: invitation_sheet_grid_43
+  - first:
+      213: 4324535752159965149
+    second: invitation_sheet_grid_44
+  - first:
+      213: -914798302210175401
+    second: invitation_sheet_grid_45
+  - first:
+      213: 8726635910496101122
+    second: invitation_sheet_grid_46
+  - first:
+      213: -4510805740294291924
+    second: invitation_sheet_grid_47
+  - first:
+      213: -8095249528783007272
+    second: invitation_sheet_grid_48
+  - first:
+      213: 3975142342936977497
+    second: invitation_sheet_grid_49
+  - first:
+      213: -5208691575513924698
+    second: invitation_sheet_grid_50
+  - first:
+      213: 1050088938854104041
+    second: invitation_sheet_grid_51
+  - first:
+      213: -6005515857228038230
+    second: invitation_sheet_grid_52
+  - first:
+      213: 4640002777593514008
+    second: invitation_sheet_grid_53
+  - first:
+      213: 1683912870317185700
+    second: invitation_sheet_grid_54
+  - first:
+      213: 4222546698194332279
+    second: invitation_sheet_grid_55
+  - first:
+      213: 2857305955569471966
+    second: invitation_sheet_grid_56
+  - first:
+      213: -955984351626312338
+    second: invitation_sheet_grid_57
+  - first:
+      213: -4779599875071196436
+    second: invitation_sheet_grid_58
+  - first:
+      213: 4978594969313049123
+    second: invitation_sheet_grid_59
+  - first:
+      213: -5937121102923732302
+    second: invitation_sheet_grid_60
+  - first:
+      213: 3738628912698113055
+    second: invitation_sheet_grid_61
+  - first:
+      213: 6584620445685788542
+    second: invitation_sheet_grid_62
+  - first:
+      213: -1891455124463740039
+    second: invitation_sheet_grid_63
+  - first:
+      213: 8501077770803282812
+    second: invitation_sheet_grid_64
+  - first:
+      213: 1063436009875540160
+    second: invitation_sheet_grid_65
+  - first:
+      213: -8921914446134029036
+    second: invitation_sheet_grid_66
+  - first:
+      213: 1298753309904137533
+    second: invitation_sheet_grid_67
+  - first:
+      213: 7627053358565604911
+    second: invitation_sheet_grid_68
+  - first:
+      213: 7644082071639782160
+    second: invitation_sheet_grid_69
+  - first:
+      213: -3692226584253863428
+    second: invitation_sheet_grid_70
+  - first:
+      213: -3914131405835692860
+    second: invitation_sheet_grid_71
+  - first:
+      213: -725974309047783496
+    second: invitation_sheet_grid_72
+  - first:
+      213: 6929682060882679867
+    second: invitation_sheet_grid_73
+  - first:
+      213: -2162389007453414229
+    second: invitation_sheet_grid_74
+  - first:
+      213: 3453284421941159171
+    second: invitation_sheet_grid_75
+  - first:
+      213: 2235338885795680451
+    second: invitation_sheet_grid_76
+  - first:
+      213: 8207674099975139683
+    second: invitation_sheet_grid_77
+  - first:
+      213: 2823025242229528673
+    second: invitation_sheet_grid_78
+  - first:
+      213: 247903317883622953
+    second: invitation_sheet_grid_79
+  - first:
+      213: 8597586589244564888
+    second: invitation_sheet_grid_80
+  - first:
+      213: -8251099992066789941
+    second: invitation_sheet_grid_81
+  - first:
+      213: 1502449098758594978
+    second: invitation_sheet_grid_82
+  - first:
+      213: 3297997784537823762
+    second: invitation_sheet_grid_83
+  - first:
+      213: -6787966166785682786
+    second: invitation_sheet_grid_84
+  - first:
+      213: 3879517227065525437
+    second: invitation_sheet_grid_85
+  - first:
+      213: 9206489701967612134
+    second: invitation_sheet_grid_86
+  - first:
+      213: -7261237298260492204
+    second: invitation_sheet_grid_87
+  - first:
+      213: -2326013144927876711
+    second: invitation_sheet_grid_88
+  - first:
+      213: -2279499250375637204
+    second: invitation_sheet_grid_89
+  - first:
+      213: -5542574401786494833
+    second: invitation_sheet_grid_90
+  - first:
+      213: 6798715865723836290
+    second: invitation_sheet_grid_91
+  - first:
+      213: -305133785958308874
+    second: invitation_sheet_grid_92
+  - first:
+      213: 3619455563208553731
+    second: invitation_sheet_grid_93
+  - first:
+      213: 5984042312386706273
+    second: invitation_sheet_grid_94
+  - first:
+      213: -7667916807206119855
+    second: invitation_sheet_grid_95
+  - first:
+      213: -8807031146815061400
+    second: invitation_sheet_grid_96
+  - first:
+      213: -3167474594110663474
+    second: invitation_sheet_grid_97
+  - first:
+      213: 3751072199628300903
+    second: invitation_sheet_grid_98
+  - first:
+      213: -8444015571363456762
+    second: invitation_sheet_grid_99
+  - first:
+      213: 3173856653342314688
+    second: invitation_sheet_grid_100
+  - first:
+      213: 8860096238411188685
+    second: invitation_sheet_grid_101
+  - first:
+      213: 1394309295967209720
+    second: invitation_sheet_grid_102
+  - first:
+      213: -4286767472258554736
+    second: invitation_sheet_grid_103
+  - first:
+      213: -3974707606988637142
+    second: invitation_sheet_grid_104
+  - first:
+      213: 3207141688964894445
+    second: invitation_sheet_grid_105
+  - first:
+      213: -3657116940030769504
+    second: invitation_sheet_grid_106
+  - first:
+      213: -5170891628276555112
+    second: invitation_sheet_grid_107
+  - first:
+      213: -3106322270208481779
+    second: invitation_sheet_grid_108
+  - first:
+      213: -1898222284871297279
+    second: invitation_sheet_grid_109
+  - first:
+      213: 565824274035048407
+    second: invitation_sheet_grid_110
+  - first:
+      213: -1139673855054582524
+    second: invitation_sheet_grid_111
+  - first:
+      213: -6522456551095850737
+    second: invitation_sheet_grid_112
+  - first:
+      213: 7868604465052512736
+    second: invitation_sheet_grid_113
+  - first:
+      213: -5148961216307052089
+    second: invitation_sheet_grid_114
+  - first:
+      213: -3798994217804744501
+    second: invitation_sheet_grid_115
+  - first:
+      213: 19741929429572091
+    second: invitation_sheet_grid_116
+  - first:
+      213: -3679043949196428287
+    second: invitation_sheet_grid_117
+  - first:
+      213: 1098210093555078943
+    second: invitation_sheet_grid_118
+  - first:
+      213: 991158836915188792
+    second: invitation_sheet_grid_119
+  - first:
+      213: 3184201722085414084
+    second: invitation_sheet_grid_120
+  - first:
+      213: -2051270859668923600
+    second: invitation_sheet_grid_121
+  - first:
+      213: 8566164465232658254
+    second: invitation_sheet_grid_122
+  - first:
+      213: -4690900824009370352
+    second: invitation_sheet_grid_123
+  - first:
+      213: 9069915811847605492
+    second: invitation_sheet_grid_124
+  - first:
+      213: -8628029711582517029
+    second: invitation_sheet_grid_125
+  - first:
+      213: -2892903154533855624
+    second: invitation_sheet_grid_126
+  - first:
+      213: 5036737792208927739
+    second: invitation_sheet_grid_127
+  - first:
+      213: -2115834808955333756
+    second: invitation_sheet_grid_128
+  - first:
+      213: -1573185167349272794
+    second: invitation_sheet_grid_129
+  - first:
+      213: 4878619236147006158
+    second: invitation_sheet_grid_130
+  - first:
+      213: 825066685621463000
+    second: invitation_sheet_grid_131
+  - first:
+      213: -1230498743677431546
+    second: invitation_sheet_grid_132
+  - first:
+      213: -7579864985138694400
+    second: invitation_sheet_grid_133
+  - first:
+      213: -3017684511735418189
+    second: invitation_sheet_grid_134
+  - first:
+      213: 6410597124320589938
+    second: invitation_sheet_grid_135
+  - first:
+      213: 8307818600590180648
+    second: invitation_sheet_grid_136
+  - first:
+      213: -7237363790989134926
+    second: invitation_sheet_grid_137
+  - first:
+      213: -1050578842773873753
+    second: invitation_sheet_grid_138
+  - first:
+      213: -3452358093078632048
+    second: invitation_sheet_grid_139
+  - first:
+      213: -6879598408569529243
+    second: invitation_sheet_grid_140
+  - first:
+      213: -8453551646949974517
+    second: invitation_sheet_grid_141
+  - first:
+      213: 7842765961094499561
+    second: invitation_sheet_grid_142
+  - first:
+      213: 5473136550426574261
+    second: invitation_sheet_grid_143
+  - first:
+      213: 6451038281100264584
+    second: invitation_sheet_grid_144
+  - first:
+      213: -8827504314323150664
+    second: invitation_sheet_grid_145
+  - first:
+      213: -3758506332295269980
+    second: invitation_sheet_grid_146
+  - first:
+      213: 7869818847384543414
+    second: invitation_sheet_grid_147
+  - first:
+      213: 8872916541772376202
+    second: invitation_sheet_grid_148
+  - first:
+      213: 7807508067736588020
+    second: invitation_sheet_grid_149
+  - first:
+      213: -7914616129430589806
+    second: invitation_sheet_grid_150
+  - first:
+      213: -8575949111818865682
+    second: invitation_sheet_grid_151
+  - first:
+      213: 4039671111665876690
+    second: invitation_sheet_grid_152
+  - first:
+      213: -855073480297307175
+    second: invitation_sheet_grid_153
+  - first:
+      213: -6399977799097871814
+    second: invitation_sheet_grid_154
+  - first:
+      213: 2997661265357731459
+    second: invitation_sheet_grid_155
+  - first:
+      213: 1469239432016024077
+    second: invitation_sheet_grid_156
+  - first:
+      213: -6552015819856455502
+    second: invitation_sheet_grid_157
+  - first:
+      213: 280335767969018201
+    second: invitation_sheet_grid_158
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: invitation_sheet_grid_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 720
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 004a7899dd593da90800000000000000
+      internalID: -7290318592786586624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_1
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 720
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cb5940d31d3a1a50800000000000000
+      internalID: 6492568968116132803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_2
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 720
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de1238a6bd97abdf0800000000000000
+      internalID: -163684453153824275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_3
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 720
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e877720123d1f740800000000000000
+      internalID: 5184156784808917217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_4
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 720
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65e487014cb016be0800000000000000
+      internalID: -1485893465337737642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_5
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 720
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23b662deadf9bed80800000000000000
+      internalID: -8220300932204303566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_6
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 720
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1d73b3e0e7875c30800000000000000
+      internalID: 4348093365212118300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_7
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 720
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c3fd72e047cb4140800000000000000
+      internalID: 4705073317210354624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 600
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 545aaa8f1a8c1e790800000000000000
+      internalID: -7502494906235312827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_9
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 600
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27a012da0c4db0450800000000000000
+      internalID: 6056168047933196914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_10
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 600
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 661738a4ab842d490800000000000000
+      internalID: -7723030446035734170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_11
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 600
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e333e1dfd99054f0800000000000000
+      internalID: -842003943740197920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_12
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 600
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33687dd88582fbec0800000000000000
+      internalID: -3549073620542716365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_13
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 600
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df91b652d1fd1ef80800000000000000
+      internalID: -8078930940251137539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_14
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 600
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3b32bd8e672cfdd0800000000000000
+      internalID: -2451040741419238593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_15
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 600
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6af3661743ea1bce0800000000000000
+      internalID: -1391139269616713818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 480
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39bbe3e7c026df2c0800000000000000
+      internalID: -4396249855446565997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_17
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 480
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f1484b28e76db200800000000000000
+      internalID: 197428205530399216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_18
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 480
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2833cc783829e0fa0800000000000000
+      internalID: -5832563373781535870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_19
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 480
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f8a66f3dfd40c620800000000000000
+      internalID: 2792317519055464691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_20
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 480
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd230b8970ac28bd0800000000000000
+      internalID: -2629317098455682339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_21
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 480
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73dae28445712c780800000000000000
+      internalID: -8664337082351702729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_22
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 480
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51e1b9531e3d83b20800000000000000
+      internalID: 3114472106547158549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_23
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 480
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f3994bf8af0db7e0800000000000000
+      internalID: -1748223861905058832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 360
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 049c5c90a402f2910800000000000000
+      internalID: 1814704677217225024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_25
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 360
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63e0b7a35c6097830800000000000000
+      internalID: 4069291182465420854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_26
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 360
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e94c29393908825a0800000000000000
+      internalID: -6545840687058598754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_27
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 360
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff36be26647224820800000000000000
+      internalID: 2900924293240808447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_28
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 360
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a44a9af24f94fc170800000000000000
+      internalID: 8200854759585457226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_29
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 360
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d29484838fb5d530800000000000000
+      internalID: 3879217225634452185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_30
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 360
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5adaeaf89191a11d0800000000000000
+      internalID: -3379360972812669531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_31
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 360
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a398d38282bf70930800000000000000
+      internalID: 4109529334891252026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_32
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 240
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6237ba84f5c2ba9e0800000000000000
+      internalID: -1609143654102109402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_33
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 240
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25805b7c0eaf81190800000000000000
+      internalID: -7991361695438796718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_34
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 240
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4d4b2efaae11b9c0800000000000000
+      internalID: -3913312881450726068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_35
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 240
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb71cad651e238f50800000000000000
+      internalID: 6882395325121435583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_36
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 240
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b43768b2c80b5ab0800000000000000
+      internalID: -5018407727363836749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_37
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 240
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 829e633c6fffb3ca0800000000000000
+      internalID: -6035949440257824472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_38
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 240
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 558ca68d83fdd0ec0800000000000000
+      internalID: -3598975091957118891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_39
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 240
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98fc9140c091de870800000000000000
+      internalID: 8713648393430880137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_40
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 120
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df780be3e068cc660800000000000000
+      internalID: 7407442882857043965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_41
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 120
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6dade5619b07a0860800000000000000
+      internalID: 7496928469958187734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_42
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 120
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fdca8c633a36ca50800000000000000
+      internalID: 6540979501341003257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_43
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 120
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8517359a635161aa0800000000000000
+      internalID: -6190737313260932776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_44
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 120
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddfa8fdaa56d30c30800000000000000
+      internalID: 4324535752159965149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_45
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 120
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75ec1ab7acbfd43f0800000000000000
+      internalID: -914798302210175401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_46
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 120
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 203a949ff1d3b1970800000000000000
+      internalID: 8726635910496101122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_47
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 120
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2e37f614166661c0800000000000000
+      internalID: -4510805740294291924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_48
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d19dbca175e7af80800000000000000
+      internalID: -8095249528783007272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_49
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 0
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9506f5256ea8a2730800000000000000
+      internalID: 3975142342936977497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_50
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ab3ce0eb9207b7b0800000000000000
+      internalID: -5208691575513924698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_51
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 0
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9eb37f6835aa29e00800000000000000
+      internalID: 1050088938854104041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_52
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aaf72fc752f18aca0800000000000000
+      internalID: -6005515857228038230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_53
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 0
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 818894341f9946040800000000000000
+      internalID: 4640002777593514008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: invitation_sheet_grid_54
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 0
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4aad6f375d57e5710800000000000000
+      internalID: 1683912870317185700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 6cf383a9c2987ef4f91cc8cef5869409
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":8.0,"y":7.0},"gridSpriteSize":{"x":96.0,"y":120.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      invitation_sheet_grid_0: -7290318592786586624
+      invitation_sheet_grid_1: 6492568968116132803
+      invitation_sheet_grid_10: -7723030446035734170
+      invitation_sheet_grid_11: -842003943740197920
+      invitation_sheet_grid_12: -3549073620542716365
+      invitation_sheet_grid_13: -8078930940251137539
+      invitation_sheet_grid_14: -2451040741419238593
+      invitation_sheet_grid_15: -1391139269616713818
+      invitation_sheet_grid_16: -4396249855446565997
+      invitation_sheet_grid_17: 197428205530399216
+      invitation_sheet_grid_18: -5832563373781535870
+      invitation_sheet_grid_19: 2792317519055464691
+      invitation_sheet_grid_2: -163684453153824275
+      invitation_sheet_grid_20: -2629317098455682339
+      invitation_sheet_grid_21: -8664337082351702729
+      invitation_sheet_grid_22: 3114472106547158549
+      invitation_sheet_grid_23: -1748223861905058832
+      invitation_sheet_grid_24: 1814704677217225024
+      invitation_sheet_grid_25: 4069291182465420854
+      invitation_sheet_grid_26: -6545840687058598754
+      invitation_sheet_grid_27: 2900924293240808447
+      invitation_sheet_grid_28: 8200854759585457226
+      invitation_sheet_grid_29: 3879217225634452185
+      invitation_sheet_grid_3: 5184156784808917217
+      invitation_sheet_grid_30: -3379360972812669531
+      invitation_sheet_grid_31: 4109529334891252026
+      invitation_sheet_grid_32: -1609143654102109402
+      invitation_sheet_grid_33: -7991361695438796718
+      invitation_sheet_grid_34: -3913312881450726068
+      invitation_sheet_grid_35: 6882395325121435583
+      invitation_sheet_grid_36: -5018407727363836749
+      invitation_sheet_grid_37: -6035949440257824472
+      invitation_sheet_grid_38: -3598975091957118891
+      invitation_sheet_grid_39: 8713648393430880137
+      invitation_sheet_grid_4: -1485893465337737642
+      invitation_sheet_grid_40: 7407442882857043965
+      invitation_sheet_grid_41: 7496928469958187734
+      invitation_sheet_grid_42: 6540979501341003257
+      invitation_sheet_grid_43: -6190737313260932776
+      invitation_sheet_grid_44: 4324535752159965149
+      invitation_sheet_grid_45: -914798302210175401
+      invitation_sheet_grid_46: 8726635910496101122
+      invitation_sheet_grid_47: -4510805740294291924
+      invitation_sheet_grid_48: -8095249528783007272
+      invitation_sheet_grid_49: 3975142342936977497
+      invitation_sheet_grid_5: -8220300932204303566
+      invitation_sheet_grid_50: -5208691575513924698
+      invitation_sheet_grid_51: 1050088938854104041
+      invitation_sheet_grid_52: -6005515857228038230
+      invitation_sheet_grid_53: 4640002777593514008
+      invitation_sheet_grid_54: 1683912870317185700
+      invitation_sheet_grid_6: 4348093365212118300
+      invitation_sheet_grid_7: 4705073317210354624
+      invitation_sheet_grid_8: -7502494906235312827
+      invitation_sheet_grid_9: 6056168047933196914
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

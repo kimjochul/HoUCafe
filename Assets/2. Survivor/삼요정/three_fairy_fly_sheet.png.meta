@@ -1,0 +1,741 @@
+fileFormatVersion: 2
+guid: 5c62053681e0d1e45acd22f020473fd5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1206431652772268863
+    second: three_fairy_fly_sheet_0
+  - first:
+      213: -2766467956879359790
+    second: three_fairy_fly_sheet_1
+  - first:
+      213: -2143838853666262585
+    second: three_fairy_fly_sheet_2
+  - first:
+      213: 5675302804916682243
+    second: three_fairy_fly_sheet_3
+  - first:
+      213: -86196378982772619
+    second: three_fairy_fly_sheet_4
+  - first:
+      213: -60191486191451501
+    second: three_fairy_fly_sheet_5
+  - first:
+      213: 4261269335448635519
+    second: three_fairy_fly_sheet_6
+  - first:
+      213: 8910077806796534055
+    second: three_fairy_fly_sheet_7
+  - first:
+      213: 5935543648075123295
+    second: three_fairy_fly_sheet_8
+  - first:
+      213: -5056436637366562046
+    second: three_fairy_fly_sheet_9
+  - first:
+      213: -7239037262352399750
+    second: three_fairy_fly_sheet_10
+  - first:
+      213: -7726737025249154630
+    second: three_fairy_fly_sheet_11
+  - first:
+      213: 1323092598979451738
+    second: three_fairy_fly_sheet_12
+  - first:
+      213: -3892027325191283583
+    second: three_fairy_fly_sheet_13
+  - first:
+      213: -8303874116118215874
+    second: three_fairy_fly_sheet_14
+  - first:
+      213: -3296900033439125398
+    second: three_fairy_fly_sheet_15
+  - first:
+      213: 8055386056992312795
+    second: three_fairy_fly_sheet_16
+  - first:
+      213: -962075724124120539
+    second: three_fairy_fly_sheet_17
+  - first:
+      213: -2970727421709126389
+    second: three_fairy_fly_sheet_18
+  - first:
+      213: -5722605010799073899
+    second: three_fairy_fly_sheet_19
+  - first:
+      213: -1225591298223422850
+    second: three_fairy_fly_sheet_20
+  - first:
+      213: 7499324105788823868
+    second: three_fairy_fly_sheet_21
+  - first:
+      213: -7616456115469814492
+    second: three_fairy_fly_sheet_22
+  - first:
+      213: -7154118604774035935
+    second: three_fairy_fly_sheet_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 243
+        width: 31
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3b474d323b1eb010800000000000000
+      internalID: 1206431652772268863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_1
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 244
+        width: 28
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d084b3fc088b99d0800000000000000
+      internalID: -2766467956879359790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_2
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 244
+        width: 26
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c1ba8fcbed8f32e0800000000000000
+      internalID: -2143838853666262585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_3
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 244
+        width: 28
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30e36dff4d9b2ce40800000000000000
+      internalID: 5675302804916682243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_4
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 193
+        width: 30
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5709ec999d4cdcef0800000000000000
+      internalID: -86196378982772619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_5
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 194
+        width: 27
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3924e0789282a2ff0800000000000000
+      internalID: -60191486191451501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_6
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 194
+        width: 25
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f784ea722e1132b30800000000000000
+      internalID: 4261269335448635519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_7
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 194
+        width: 27
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 721f233ce84f6ab70800000000000000
+      internalID: 8910077806796534055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_8
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 147
+        width: 29
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5a085400894f5250800000000000000
+      internalID: 5935543648075123295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_9
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 148
+        width: 26
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 203de702bade3d9b0800000000000000
+      internalID: -5056436637366562046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_10
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 147
+        width: 24
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a724ba5c6f5c98b90800000000000000
+      internalID: -7239037262352399750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_11
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 148
+        width: 26
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab96a211d9d15c490800000000000000
+      internalID: -7726737025249154630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 100
+        width: 31
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5b5e1f65b19c5210800000000000000
+      internalID: 1323092598979451738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_13
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 100
+        width: 28
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18c1cd1c4cdbcf9c0800000000000000
+      internalID: -3892027325191283583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_14
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 100
+        width: 26
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e338639bc76b2cc80800000000000000
+      internalID: -8303874116118215874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_15
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 100
+        width: 28
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6033e623ee0f32d0800000000000000
+      internalID: -3296900033439125398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_16
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 50
+        width: 30
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdd49a780fa7acf60800000000000000
+      internalID: 8055386056992312795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_17
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 50
+        width: 27
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52a1e88e93506a2f0800000000000000
+      internalID: -962075724124120539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_18
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 50
+        width: 25
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b05f388462bd5c6d0800000000000000
+      internalID: -2970727421709126389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_19
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 50
+        width: 27
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5956375ff093590b0800000000000000
+      internalID: -5722605010799073899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_20
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 3
+        width: 29
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e72459d2533ddfee0800000000000000
+      internalID: -1225591298223422850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_21
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 3
+        width: 26
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3911158a83f21860800000000000000
+      internalID: 7499324105788823868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_22
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 3
+        width: 24
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 425f1164489ec4690800000000000000
+      internalID: -7616456115469814492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: three_fairy_fly_sheet_23
+      rect:
+        serializedVersion: 2
+        x: 99
+        y: 3
+        width: 26
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12e2e69780777bc90800000000000000
+      internalID: -7154118604774035935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      three_fairy_fly_sheet_0: 1206431652772268863
+      three_fairy_fly_sheet_1: -2766467956879359790
+      three_fairy_fly_sheet_10: -7239037262352399750
+      three_fairy_fly_sheet_11: -7726737025249154630
+      three_fairy_fly_sheet_12: 1323092598979451738
+      three_fairy_fly_sheet_13: -3892027325191283583
+      three_fairy_fly_sheet_14: -8303874116118215874
+      three_fairy_fly_sheet_15: -3296900033439125398
+      three_fairy_fly_sheet_16: 8055386056992312795
+      three_fairy_fly_sheet_17: -962075724124120539
+      three_fairy_fly_sheet_18: -2970727421709126389
+      three_fairy_fly_sheet_19: -5722605010799073899
+      three_fairy_fly_sheet_2: -2143838853666262585
+      three_fairy_fly_sheet_20: -1225591298223422850
+      three_fairy_fly_sheet_21: 7499324105788823868
+      three_fairy_fly_sheet_22: -7616456115469814492
+      three_fairy_fly_sheet_23: -7154118604774035935
+      three_fairy_fly_sheet_3: 5675302804916682243
+      three_fairy_fly_sheet_4: -86196378982772619
+      three_fairy_fly_sheet_5: -60191486191451501
+      three_fairy_fly_sheet_6: 4261269335448635519
+      three_fairy_fly_sheet_7: 8910077806796534055
+      three_fairy_fly_sheet_8: 5935543648075123295
+      three_fairy_fly_sheet_9: -5056436637366562046
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

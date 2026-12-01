@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02e1b02b4a8be0949bfae782b01e8ce5, type: 3}
+  m_Name: "29. \uC5F0\uC720"
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  id: 29
+  itemSprite: {fileID: -1751607615818766728, guid: 074a5d558c3afd84abbdeec3b92dcbd8, type: 3}
+  itemName: "\uC5F0\uC720"
+  itemPrice: 3000
+  stackable: 1
+  stackAmount: 10
+  canSeperate: 0
+  remainItem: {fileID: 0}
+  trashItem: {fileID: 0}
+  canTrim: 0
+  trimItem: {fileID: 0}
+  canBake: 0
+  bakeItem: {fileID: 0}
+  hasBeforeSprite: 0
+  beforeSprite: {fileID: 0}
+  bringItem: {fileID: 0}
+  canLift: 0
+  liftItem: {fileID: 0}
+  baseItem: {fileID: 0}
+  canCoffeeMachine: 0
+  afterItem: {fileID: 0}
+  isFinished: 0
+  finishItem: {fileID: 0}
+  isAfterEat: 0
+  afterEatItem: {fileID: 0}
+  isEquipment: 0
+  equipmentItem: {fileID: 0}

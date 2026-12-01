@@ -1,0 +1,839 @@
+fileFormatVersion: 2
+guid: a8f72fc9828772740b285bd9b6c2238f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 39426291034976884
+    second: effect_24f (2)_0
+  - first:
+      213: -8531374244541951087
+    second: effect_24f (2)_1
+  - first:
+      213: 391496847921249535
+    second: effect_24f (2)_2
+  - first:
+      213: 5727760005812751166
+    second: effect_24f (2)_3
+  - first:
+      213: 7029750413404042011
+    second: effect_24f (2)_4
+  - first:
+      213: -1473351149293081596
+    second: effect_24f (2)_5
+  - first:
+      213: 1440463650541815752
+    second: effect_24f (2)_6
+  - first:
+      213: 8797892626027504881
+    second: effect_24f (2)_7
+  - first:
+      213: -4577391908536702404
+    second: effect_24f (2)_8
+  - first:
+      213: 8196606512807270027
+    second: effect_24f (2)_9
+  - first:
+      213: -4773357574498784505
+    second: effect_24f (2)_10
+  - first:
+      213: 2949598570548655121
+    second: effect_24f (2)_11
+  - first:
+      213: -9164444194639070637
+    second: effect_24f (2)_12
+  - first:
+      213: 1102741147422630002
+    second: effect_24f (2)_13
+  - first:
+      213: -7649488285841278926
+    second: effect_24f (2)_14
+  - first:
+      213: 4230849310702259155
+    second: effect_24f (2)_15
+  - first:
+      213: 1994285709728115448
+    second: effect_24f (2)_16
+  - first:
+      213: 3728066884869745567
+    second: effect_24f (2)_17
+  - first:
+      213: -2869984401614262144
+    second: effect_24f (2)_18
+  - first:
+      213: 8392620579493546392
+    second: effect_24f (2)_19
+  - first:
+      213: -2656737274658374526
+    second: effect_24f (2)_20
+  - first:
+      213: -5235145913069073198
+    second: effect_24f (2)_21
+  - first:
+      213: -4927233226874184657
+    second: effect_24f (2)_22
+  - first:
+      213: 4257545478255096371
+    second: effect_24f (2)_23
+  - first:
+      213: -7071762554345820155
+    second: effect_24f (2)_24
+  - first:
+      213: -9175874011015509689
+    second: effect_24f (2)_25
+  - first:
+      213: 5276033205436481053
+    second: effect_24f (2)_26
+  - first:
+      213: 5195618471702603336
+    second: effect_24f (2)_27
+  - first:
+      213: -8805737214725159151
+    second: effect_24f (2)_28
+  - first:
+      213: 7175797479651231119
+    second: effect_24f (2)_29
+  - first:
+      213: 7357376819362374765
+    second: effect_24f (2)_30
+  - first:
+      213: -3491320147518685583
+    second: effect_24f (2)_31
+  - first:
+      213: -17025169549877930
+    second: effect_24f (2)_32
+  - first:
+      213: -1752322957926761967
+    second: effect_24f (2)_33
+  - first:
+      213: -8105895707998575204
+    second: effect_24f (2)_34
+  - first:
+      213: 4460270966930688475
+    second: effect_24f (2)_35
+  - first:
+      213: 8682392940602078815
+    second: effect_24f (2)_36
+  - first:
+      213: -4835811224070890696
+    second: effect_24f (2)_37
+  - first:
+      213: 8198897121623774993
+    second: effect_24f (2)_38
+  - first:
+      213: -3147759139974923235
+    second: effect_24f (2)_39
+  - first:
+      213: -2859447850479444627
+    second: effect_24f (2)_40
+  - first:
+      213: -8452611286187507790
+    second: effect_24f (2)_41
+  - first:
+      213: 1887532628967106445
+    second: effect_24f (2)_42
+  - first:
+      213: -5230754041837254963
+    second: effect_24f (2)_43
+  - first:
+      213: 6384969804461463466
+    second: effect_24f (2)_44
+  - first:
+      213: -6693058853809821164
+    second: effect_24f (2)_45
+  - first:
+      213: 5337672319829949055
+    second: effect_24f (2)_46
+  - first:
+      213: -4480173598990583927
+    second: effect_24f (2)_47
+  - first:
+      213: 7923861630320015257
+    second: effect_24f (2)_48
+  - first:
+      213: 1065496819931742490
+    second: effect_24f (2)_49
+  - first:
+      213: -1338305471578078462
+    second: effect_24f (2)_50
+  - first:
+      213: 293670421915521599
+    second: effect_24f (2)_51
+  - first:
+      213: 2864795402058116327
+    second: effect_24f (2)_52
+  - first:
+      213: -2390805635973563229
+    second: effect_24f (2)_53
+  - first:
+      213: -4168493718627387482
+    second: effect_24f (2)_54
+  - first:
+      213: 1780901985455495914
+    second: effect_24f (2)_55
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: effect_24f (2)_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47273f7b0021c8000800000000000000
+      internalID: 39426291034976884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_1
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 193192463587a9980800000000000000
+      internalID: -8531374244541951087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_2
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffcf7071f40ee6500800000000000000
+      internalID: 391496847921249535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_3
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3b8829d0671d7f40800000000000000
+      internalID: 5727760005812751166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_4
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b137a9a71c0be8160800000000000000
+      internalID: 7029750413404042011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_5
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40ce8f49fea9d8be0800000000000000
+      internalID: -1473351149293081596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_6
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c7486aee0e8df310800000000000000
+      internalID: 1440463650541815752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_7
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f4e56aeab4681a70800000000000000
+      internalID: 8797892626027504881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_8
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3a2cedaf46d970c0800000000000000
+      internalID: -4577391908536702404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_9
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b86d787223230c170800000000000000
+      internalID: 8196606512807270027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_10
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70b641a8390a1cdb0800000000000000
+      internalID: -4773357574498784505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_11
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1147d83b5441fe820800000000000000
+      internalID: 2949598570548655121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_12
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35ab5ae6f8a51d080800000000000000
+      internalID: -9164444194639070637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_13
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27025532b39bd4f00800000000000000
+      internalID: 1102741147422630002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_14
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2383be8ceee87d590800000000000000
+      internalID: -7649488285841278926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_15
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3db4d96380ff6ba30800000000000000
+      internalID: 4230849310702259155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_16
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fa6bfc69402dab10800000000000000
+      internalID: 1994285709728115448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_17
+      rect:
+        serializedVersion: 2
+        x: 986
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9bee836411ccb330800000000000000
+      internalID: 3728066884869745567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_18
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 080bede7464cb28d0800000000000000
+      internalID: -2869984401614262144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_19
+      rect:
+        serializedVersion: 2
+        x: 1102
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 899885773f3987470800000000000000
+      internalID: 8392620579493546392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_20
+      rect:
+        serializedVersion: 2
+        x: 1160
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28cb272568f512bd0800000000000000
+      internalID: -2656737274658374526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_21
+      rect:
+        serializedVersion: 2
+        x: 1218
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2dc0e2077860957b0800000000000000
+      internalID: -5235145913069073198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_22
+      rect:
+        serializedVersion: 2
+        x: 1276
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2c99aa5c73fe9bb0800000000000000
+      internalID: -4927233226874184657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: effect_24f (2)_23
+      rect:
+        serializedVersion: 2
+        x: 1334
+        y: 0
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33237761e07d51b30800000000000000
+      internalID: 4257545478255096371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: c94cb444e82e1464084afda2c5058761
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":24.0,"y":1.0},"gridSpriteSize":{"x":58.0,"y":58.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      effect_24f (2)_0: 39426291034976884
+      effect_24f (2)_1: -8531374244541951087
+      effect_24f (2)_10: -4773357574498784505
+      effect_24f (2)_11: 2949598570548655121
+      effect_24f (2)_12: -9164444194639070637
+      effect_24f (2)_13: 1102741147422630002
+      effect_24f (2)_14: -7649488285841278926
+      effect_24f (2)_15: 4230849310702259155
+      effect_24f (2)_16: 1994285709728115448
+      effect_24f (2)_17: 3728066884869745567
+      effect_24f (2)_18: -2869984401614262144
+      effect_24f (2)_19: 8392620579493546392
+      effect_24f (2)_2: 391496847921249535
+      effect_24f (2)_20: -2656737274658374526
+      effect_24f (2)_21: -5235145913069073198
+      effect_24f (2)_22: -4927233226874184657
+      effect_24f (2)_23: 4257545478255096371
+      effect_24f (2)_3: 5727760005812751166
+      effect_24f (2)_4: 7029750413404042011
+      effect_24f (2)_5: -1473351149293081596
+      effect_24f (2)_6: 1440463650541815752
+      effect_24f (2)_7: 8797892626027504881
+      effect_24f (2)_8: -4577391908536702404
+      effect_24f (2)_9: 8196606512807270027
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
