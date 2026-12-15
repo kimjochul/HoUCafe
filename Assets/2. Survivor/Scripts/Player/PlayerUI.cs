@@ -72,11 +72,12 @@ public class PlayerUI : MonoBehaviour
     /// 숫자는 누적으로(0/16 → 16/32), 게이지는 레벨마다 0부터 다시 찬다.
     /// next가 0이면 더 오를 레벨이 없다는 뜻이다.
     /// </summary>
-    private void RefreshExp(int current, int next, float fill)
+    private void RefreshExp(float current, int next, float fill)
     {
         expFillImage.fillAmount = Mathf.Clamp01(fill);
 
-        expText.text = next > 0 ? $"{current}/{next}" : "Max/Max";
+        // 0.1짜리 젬 때문에 소수가 생긴다. 숫자는 정수 부분만 보여 주고, 소수는 게이지에만 반영한다
+        expText.text = next > 0 ? $"{Mathf.FloorToInt(current)}/{next}" : "Max/Max";
     }
 
 }

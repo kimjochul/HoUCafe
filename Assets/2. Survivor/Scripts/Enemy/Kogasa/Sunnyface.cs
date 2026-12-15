@@ -1,23 +1,19 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 코가사전에 같이 나오는 서니밀크. VamSunny의 약화판이다.
-/// 기절, 사격 제어, 페이즈 따라가기는 부모(KogasaFace)가 한다. 여기는 이동과 패턴만 있다.
+/// 코가사전에 같이 나오는 서니밀크. 패턴은 태양계 하나다.
+/// 쓰러짐, 사격 제어는 부모(KogasaFace)가 한다. 여기는 이동과 패턴만 있다.
 ///
-/// 셋(SunnyFace, LunaFace, StarFace)이 한꺼번에 나오므로 하나하나는 쉬워야 한다.
-/// 그래서 원본 패턴 중 쉬지 않고 길을 막는 것은 빼고, 남긴 것도 탄 수를 절반 정도로 줄였다.
+/// 태양계
+///   경기장 한가운데를 해로 삼아 행성(탄)이 궤도를 하나씩 돈다. 해에서 꽃이 피듯 펼쳐져 제 궤도에 선다.
+///   경기장이 가로로 긴 직사각형이라 궤도도 경기장 모양대로 가로로 늘린 동심 타원이다.
+///   그래야 가장 바깥 궤도가 좌우 끝까지 닿아 구석에 숨을 수 없다. 바깥 궤도일수록 더 빨리 돈다.
+///   그 사이사이를 살짝 기울어진 납작한 타원 둘이 가로지르며 훨씬 빨리 돈다.
+///   서니를 쓰러뜨리면 행성이 전부 부서지고, 일어나면 해에서 다시 펼쳐진다.
 ///
-///   0 원형 확산          VamSunny 0번. 24발 → 12발
-///   1 속도가 제각각인 원   VamSunny 1번. 36발 → 18발, 속도 범위 3~9 → 3~6
-///   2 틈 있는 원         VamSunny 3번. 36발 → 18발, 틈 각도는 그대로 40도
-///   3 조준 부채          VamSunny 4번. 쉬지 않던 샷건을 띄엄띄엄, 섞이는 원형도 절반
-///   4 양방향 나선        VamSunny 5번. 네 줄기 → 두 줄기, 발사 간격 두 배
-///
-///   뺀 것: 2번(회전 십자가 쉬지 않고 돌며 벽에 기둥을 계속 세운다)
-///
-/// 이동은 VamSunny와 같다. 범위 안을 아무 데나 골라 돌아다닌다.
-/// 서니 탄은 세워 두지 않으므로 사격을 멈출 때 치울 탄이 없다.
+/// 서니 본인은 해에 붙어 있지 않고 경기장 안을 돌아다닌다. 행성을 피하면서 쫓아가 잡아야 한다.
 /// </summary>
 public class SunnyFace : KogasaFace
 {
@@ -38,8 +34,59 @@ public class SunnyFace : KogasaFace
     [Tooltip("목표에 이만큼 가까워지면 다음 목표를 새로 고른다.")]
     [SerializeField] private float arriveDistance = 0.3f;
 
-    /// <summary>탄이 생기는 자리가 중심에서 떨어진 거리. 몸통에 겹쳐 보이지 않게.</summary>
-    private const float SpawnRadius = 0.6f;
+    /// <summary>
+    /// 궤도 하나에 행성 하나. 크기는 경기장 절반 크기에 대한 비율이라 경기장 크기를 바꿔도 맞춰진다.
+    /// </summary>
+    private readonly struct Orbit
+    {
+        public readonly float Wide;     // 가로 반지름 = 경기장 가로 절반 x 이 값
+        public readonly float Tall;     // 세로 반지름 = 경기장 세로 절반 x 이 값
+        public readonly float Speed;    // 초당 각도
+        public readonly float MaxTilt;  // 이만큼(도)까지 무작위로 기운다. 0이면 반듯하다
+
+        public Orbit(float wide, float tall, float speed, float maxTilt = 0f)
+        {
+            Wide = wide;
+            Tall = tall;
+            Speed = speed;
+            MaxTilt = maxTilt;
+        }
+    }
+
+    /// <summary>
+    /// 궤도들. 앞의 다섯은 경기장 모양 그대로 줄인 동심 타원으로, 바깥일수록 빠르다.
+    /// 지금 경기장(가로 절반 13.3, 세로 절반 7.5)이면 가로로 2.4칸, 세로로 1.35칸 간격이고
+    /// 가장 바깥이 가로 12, 세로 6.75다.
+    /// 뒤의 둘은 그 사이를 가로지르는 납작한 타원이고 훨씬 빠르다.
+    ///
+    /// 써니 탄은 벽에 닿으면 터진다. 그래서 어느 궤도든 경기장의 90% 안에 들어오게 잡았다.
+    /// 납작한 타원은 30도까지만 기울인다. 더 기울면 긴 쪽 끝이 위아래 벽에 걸린다.
+    /// </summary>
+    private static readonly Orbit[] Orbits =
+    {
+        new Orbit(0.18f, 0.18f, 20f),
+        new Orbit(0.36f, 0.36f, 27f),
+        new Orbit(0.54f, 0.54f, 34f),
+        new Orbit(0.72f, 0.72f, 41f),
+        new Orbit(0.90f, 0.90f, 48f),
+        new Orbit(0.75f, 0.40f, 55f, 30f),     // 가로지르는 타원(가로 10, 세로 3). 끝에서 초당 약 9.6칸
+        new Orbit(0.48f, 0.27f, 85f, 30f),     // 가로지르는 타원(가로 6.4, 세로 2). 끝에서 초당 약 9.5칸
+    };
+
+    /// <summary>행성 하나. 타원 위의 매개변수 각도로 자리를 정한다.</summary>
+    private struct Planet
+    {
+        public Bullet Shot;
+        public Vector2 Radius;          // 가로, 세로 반지름(칸)
+        public float Tilt;              // 타원이 기운 각도(라디안)
+        public float Angle;             // 지금 궤도 위 각도(라디안)
+        public float AngularSpeed;      // 초당 라디안. 바깥 궤도일수록 크다
+    }
+
+    private readonly List<Planet> _planets = new List<Planet>(8);
+
+    /// <summary>경기장이 없을 때(테스트로 혼자 띄웠을 때) 쓸 크기. 지금 경기장과 같다.</summary>
+    private static readonly Vector2 DefaultHalf = new Vector2(13.33f, 7.5f);
 
     private Vector2 _moveTarget;
 
@@ -49,187 +96,113 @@ public class SunnyFace : KogasaFace
         _moveTarget = PickMoveTarget();
     }
 
-    protected override IEnumerator Pattern(int index)
-    {
-        switch (index)
-        {
-            case 0: return Pattern_0();
-            case 1: return Pattern_1();
-            case 2: return Pattern_2();
-            case 3: return Pattern_3();
-            default: return Pattern_4();
-        }
-    }
-
-    // ───────────────────────── 0. 원형 확산 ─────────────────────────
-
-    /// <summary>VamSunny 0번. 사방으로 고르게 한 바퀴. 탄 사이가 30도라 넉넉히 빠져나간다.</summary>
-    private IEnumerator Pattern_0()
-    {
-        int count = 12;         // 원본 24. 30도 간격
-        float interval = 1.6f;  // 원본 1.2
-        float speed = 4.5f;     // 원본 5
-
-        // 매 바퀴 새로 만들 이유가 없다. 같은 기다림을 계속 쓴다.
-        WaitForSeconds wait = new WaitForSeconds(interval);
-
-        while (true)
-        {
-            FireRing(count, speed, Random.Range(0f, 360f));
-
-            yield return wait;
-        }
-    }
-
-    // ───────────────────────── 1. 속도가 제각각인 원 ─────────────────────────
+    // ───────────────────────── 태양계 ─────────────────────────
 
     /// <summary>
-    /// VamSunny 1번. 원형 확산과 같은 모양인데 탄마다 속도를 무작위로 준다.
-    /// 같은 바퀴인데도 먼저 가는 탄과 늦게 가는 탄이 갈려 고리가 울퉁불퉁하게 퍼진다.
-    /// 속도 차이를 원본보다 좁혀 고리가 너무 흩어지지 않게 했다.
-    /// </summary>
-    private IEnumerator Pattern_1()
-    {
-        int count = 18;         // 원본 36. 20도 간격
-        float interval = 1.6f;  // 원본 1.2
-        float speedMin = 3f;
-        float speedMax = 6f;    // 원본 9
-
-        float turn = 360f / count;
-        WaitForSeconds wait = new WaitForSeconds(interval);
-
-        while (true)
-        {
-            Vector2 origin = transform.position;
-            float offset = Random.Range(0f, 360f);
-
-            for (int i = 0; i < count; i++)
-                Shoot(origin, BossAim.FromAngle(offset + turn * i), Random.Range(speedMin, speedMax));
-
-            yield return wait;
-        }
-    }
-
-    // ───────────────────────── 2. 틈 있는 원 ─────────────────────────
-
-    /// <summary>
-    /// VamSunny 3번. 한 바퀴를 쏘면서 연속된 몇 발을 빼놓는다.
-    /// 탄 수를 절반으로 줄여 탄 사이도 이미 넓다. 틈은 덤으로 주는 확실한 피난처다.
-    /// 틈은 직전 자리에서 조금씩만 옮겨 간다.
-    /// </summary>
-    private IEnumerator Pattern_2()
-    {
-        int count = 18;         // 원본 36. 20도 간격
-        int gapWidth = 2;       // 원본 4칸 x 10도. 2칸 x 20도라 틈 각도는 같은 40도
-        int gapDrift = 2;       // 한 번에 옮겨 가는 최대 칸 수. 2면 최대 40도
-        float interval = 1.4f;  // 원본 1
-        float speed = 4f;       // 원본 4.5
-
-        float turn = 360f / count;
-        int gapStart = Random.Range(0, count);
-        WaitForSeconds wait = new WaitForSeconds(interval);
-
-        while (true)
-        {
-            Vector2 origin = transform.position;
-
-            for (int i = 0; i < count; i++)
-            {
-                // 한 바퀴를 넘어가도 이어지게 나머지 연산으로 거리를 센다
-                if ((i - gapStart + count) % count < gapWidth) continue;
-
-                Shoot(origin, BossAim.FromAngle(turn * i), speed);
-            }
-
-            int drift = Random.Range(1, gapDrift + 1) * (Random.value < 0.5f ? -1 : 1);
-            gapStart = (gapStart + drift + count) % count;
-
-            yield return wait;
-        }
-    }
-
-    // ───────────────────────── 3. 조준 부채 + 가끔 원형 ─────────────────────────
-
-    /// <summary>
-    /// VamSunny 4번. 플레이어를 향해 세 발짜리 부채를 쏘고, 가끔 원형을 한 번 섞는다.
+    /// 행성을 해에 모아 꺼내고, bloomTime 동안 제 궤도까지 펼친 뒤 그대로 끝없이 돌린다.
     ///
-    /// 원본은 원형을 따로 도는 코루틴으로 돌렸다. 여기선 한 루프 안에서 시각으로 섞는다.
-    /// 코루틴 하나로 끝나야 사격을 멈출 때 딸린 것까지 신경 쓸 일이 없다.
+    /// 실제 행성은 바깥이 느리지만, 여기선 바깥일수록 빨라야 안쪽으로 파고들 틈이 생긴다.
+    ///
+    /// 행성은 직진하지 않는다. 매 프레임 여기서 자리를 정해 준다.
+    /// 탄의 속도는 아주 작게, 수명은 아주 길게 줘서 탄 스스로는 움직이지도 사라지지도 않게 한다.
+    /// 플레이어에 맞은 행성은 풀로 돌아가므로 IsMine으로 걸러 낸다.
     /// </summary>
-    private IEnumerator Pattern_3()
+    protected override IEnumerator Pattern()
     {
-        int fanCount = 3;
-        float fanAngle = 14f;       // 원본 12. 조금 벌려 가운데로 빠질 틈을 준다
-        float interval = 1.1f;      // 원본 0.55. 쉬지 않고 쏘던 걸 절반으로
-        float speed = 4.5f;
+        float bloomTime = 1.5f;         // 해에서 제 궤도까지 펼쳐지는 시간
 
-        int ringCount = 10;         // 원본 20
-        float ringInterval = 4f;    // 원본 3.5
-        float ringSpeed = 5f;       // 원본 6
+        Vector2 sun = BossArena.Active ? BossArena.Origin : (Vector2)transform.position;
+        float direction = Random.value < 0.5f ? 1f : -1f;   // 모든 행성이 같은 쪽으로 돈다
 
-        float half = (fanCount - 1) * 0.5f;
-        float nextRing = Time.time + ringInterval;
-        WaitForSeconds wait = new WaitForSeconds(interval);
+        SpawnPlanets(direction, BossArena.Active ? BossArena.HalfSize : DefaultHalf);
 
-        while (true)
+        for (float elapsed = 0f; ; elapsed += Time.deltaTime)
         {
-            Vector2 origin = transform.position;
-            Vector2 toPlayer = BossAim.Toward(origin, PlayerPosition);
-            float center = Mathf.Atan2(toPlayer.y, toPlayer.x) * Mathf.Rad2Deg;
+            // 펼쳐지는 동안 0에서 1로. 끝에서 살살 멈추게 감속한다
+            float t = Mathf.Clamp01(elapsed / bloomTime);
+            float spread = 1f - (1f - t) * (1f - t);
 
-            for (int i = 0; i < fanCount; i++)
-                Shoot(origin, BossAim.FromAngle(center + (i - half) * fanAngle), speed);
-
-            if (Time.time >= nextRing)
-            {
-                FireRing(ringCount, ringSpeed, Random.Range(0f, 360f));
-                nextRing = Time.time + ringInterval;
-            }
-
-            yield return wait;
+            MovePlanets(sun, spread, Time.deltaTime);
+            yield return null;
         }
     }
 
-    // ───────────────────────── 4. 양방향 나선 ─────────────────────────
+    private void SpawnPlanets(float direction, Vector2 half)
+    {
+        _planets.Clear();
+
+        foreach (Orbit orbit in Orbits)
+        {
+            Bullet shot = SpawnBullet();
+            if (shot == null) return;
+
+            // 시작 각도는 궤도마다 무작위다. 가로지르는 타원은 기울기도 매번 다르다
+            _planets.Add(new Planet
+            {
+                Shot = shot,
+                Radius = new Vector2(half.x * orbit.Wide, half.y * orbit.Tall),
+                Tilt = Random.Range(-orbit.MaxTilt, orbit.MaxTilt) * Mathf.Deg2Rad,
+                Angle = Random.Range(0f, Mathf.PI * 2f),
+                AngularSpeed = orbit.Speed * Mathf.Deg2Rad * direction,
+            });
+        }
+    }
+
+    /// <summary>각도를 굴리고 자리를 정한다. spread가 1보다 작으면 해 쪽으로 그만큼 당겨진 자리다.</summary>
+    private void MovePlanets(Vector2 sun, float spread, float dt)
+    {
+        for (int i = 0; i < _planets.Count; i++)
+        {
+            Planet planet = _planets[i];
+            if (!IsMine(planet.Shot)) continue;
+
+            planet.Angle += planet.AngularSpeed * dt;
+            _planets[i] = planet;
+
+            // 타원 위 자리를 기울기만큼 돌린다
+            Vector2 local = new Vector2(Mathf.Cos(planet.Angle) * planet.Radius.x,
+                                        Mathf.Sin(planet.Angle) * planet.Radius.y);
+            float cos = Mathf.Cos(planet.Tilt);
+            float sin = Mathf.Sin(planet.Tilt);
+            Vector2 rotated = new Vector2(local.x * cos - local.y * sin, local.x * sin + local.y * cos);
+
+            planet.Shot.transform.position = sun + rotated * spread;
+        }
+    }
 
     /// <summary>
-    /// VamSunny 5번. 마주 보는 두 축에서 나선을 감고, 몇 발마다 좌우 축과 상하 축을 바꾼다.
-    ///
-    /// 원본은 축마다 시계·반시계 두 줄기라 한 번에 네 줄기였다. 여기선 한 방향만 감아
-    /// 두 줄기로 줄이고, 발사 간격도 두 배로 벌렸다.
-    /// 대신 한 번에 도는 각도를 두 배로 해서 나선이 도는 빠르기는 원본과 같다.
-    /// 축을 바꿀 때마다 감는 방향도 뒤집어 같은 쪽으로만 감기지 않게 한다.
+    /// 행성이 될 탄 한 발. 자리는 MovePlanets가 정하니 탄 스스로는 거의 안 움직이고 안 사라지게 꺼낸다.
+    /// 속도와 수명에 0을 주면 프리팹 값을 쓰므로 아주 작은 값과 아주 큰 값을 준다.
     /// </summary>
-    private IEnumerator Pattern_4()
+    private Bullet SpawnBullet()
     {
-        int count = 12;         // 원본 24. 간격이 두 배라 한 축에 머무는 시간은 같다
-        float turn = 30f;       // 원본 15. 간격이 두 배라 같이 두 배
-        float interval = 0.22f; // 원본 0.11
-        float speed = 4f;       // 원본 4.5
+        const float still = 0.0001f;
+        const float forever = 100000f;
 
-        // 좌우(0도와 맞은편) → 상하(90도와 맞은편) → 좌우 ...
-        float axis = 0f;
-        int step = 0;
-        float spin = Random.value < 0.5f ? 1f : -1f;
-        WaitForSeconds wait = new WaitForSeconds(interval);
-
-        while (true)
+        if (bullet == null)
         {
-            Vector2 origin = transform.position;
-            float angle = axis + turn * step * spin;
-
-            Shoot(origin, BossAim.FromAngle(angle), speed);
-            Shoot(origin, BossAim.FromAngle(angle + 180f), speed);
-
-            if (++step >= count)
-            {
-                step = 0;
-                axis = 90f - axis;  // 0 ↔ 90
-                spin = -spin;
-            }
-
-            yield return wait;
+            Debug.LogError("[SunnyFace] 탄 프리팹이 비어 있다.", this);
+            return null;
         }
+
+        Vector2 sun = BossArena.Active ? BossArena.Origin : (Vector2)transform.position;
+        GameObject spawned = VamPoolManager.Instance?.Spawn(bullet, sun, Quaternion.identity);
+
+        // 플레이가 끝나는 중이면 풀이 null을 돌려준다
+        if (spawned == null) return null;
+
+        // 프리팹에 Bullet이 없으면 명령을 못 받고 제자리에 남는다. 확인 없이 부르면 바로 터진다.
+        if (!spawned.TryGetComponent(out Bullet shot))
+        {
+            Debug.LogError($"[SunnyFace] {bullet.name}에 Bullet이 없다.", bullet);
+            VamPoolManager.Instance?.Despawn(spawned);
+            return null;
+        }
+
+        shot.Launch(Vector2.right, 1f, still, forever);
+        Own(shot);
+
+        return shot;
     }
 
     // ───────────────────────── 이동 ─────────────────────────
@@ -237,10 +210,12 @@ public class SunnyFace : KogasaFace
     /// <summary>VamSunny와 같다. 범위 안의 아무 지점을 골라 그쪽으로 가고, 닿으면 새 지점을 고른다.</summary>
     protected override void Move()
     {
+        // 목적지가 경기장 밖이면 안쪽으로 당긴다(벽에 붙어 멈추지 않게)
+        _moveTarget = BossArena.Clamp(_moveTarget, areaMin, areaMax);
+
         Vector2 next = Vector2.MoveTowards(transform.position, _moveTarget, moveSpeed * Time.deltaTime);
 
-        next.x = Mathf.Clamp(next.x, areaMin.x, areaMax.x);
-        next.y = Mathf.Clamp(next.y, areaMin.y, areaMax.y);
+        next = BossArena.Clamp(next, areaMin, areaMax);
 
         transform.position = next;
 
@@ -250,55 +225,14 @@ public class SunnyFace : KogasaFace
 
     private Vector2 PickMoveTarget()
     {
-        return new Vector2(
-            Random.Range(areaMin.x, areaMax.x),
-            Random.Range(areaMin.y, areaMax.y));
+        Vector2 min = BossArena.Active ? BossArena.AreaMin : areaMin;
+        Vector2 max = BossArena.Active ? BossArena.AreaMax : areaMax;
+        return new Vector2(Random.Range(min.x, max.x), Random.Range(min.y, max.y));
     }
 
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireCube((areaMin + areaMax) * 0.5f, areaMax - areaMin);
-    }
-
-    // ───────────────────────── 공용 ─────────────────────────
-
-    /// <summary>
-    /// 지금 자리에서 사방으로 count발을 고르게 뿌린다.
-    /// 매번 시작 각도를 틀어 준다. 탄 수가 적어 같은 자리로만 나가면 안전 지대가 고정된다.
-    /// </summary>
-    private void FireRing(int count, float speed, float angleOffset)
-    {
-        Vector2 origin = transform.position;
-        float turn = 360f / count;
-
-        for (int i = 0; i < count; i++)
-            Shoot(origin, BossAim.FromAngle(angleOffset + turn * i), speed);
-    }
-
-    /// <summary>탄 한 발. 대미지는 원본과 같은 1이다.</summary>
-    private void Shoot(Vector2 origin, Vector2 direction, float speed)
-    {
-        if (bullet == null)
-        {
-            Debug.LogError("[SunnyFace] 탄 프리팹이 비어 있다.", this);
-            return;
-        }
-
-        GameObject spawned = VamPoolManager.Instance?.Spawn(
-            bullet, origin + direction * SpawnRadius, Quaternion.identity);
-
-        // 플레이가 끝나는 중이면 풀이 null을 돌려준다
-        if (spawned == null) return;
-
-        // 프리팹에 Bullet이 없으면 명령을 못 받고 제자리에 남는다. 확인 없이 부르면 바로 터진다.
-        if (!spawned.TryGetComponent(out Bullet shot))
-        {
-            Debug.LogError($"[SunnyFace] {bullet.name}에 Bullet이 없다.", bullet);
-            VamPoolManager.Instance?.Despawn(spawned);
-            return;
-        }
-
-        shot.Launch(direction, 1f, speed);
     }
 }

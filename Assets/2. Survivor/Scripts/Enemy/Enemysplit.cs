@@ -4,7 +4,9 @@ using Random = UnityEngine.Random;
 /// <summary>
 /// enemy 3. 죽으면 한 단계 작은 조각들로 쪼개진다.
 ///
-/// 단계마다 scaleStep만큼 작아지고, 작아질수록 빨라진다.
+/// 단계마다 scaleStep만큼 작아지고, 작아질수록 빨라지고, 체력은 줄어든다.
+/// 체력은 원본(Max Health)에서 마지막 단계의 1까지 단계마다 고르게 줄어든다.
+/// Max Health가 10이고 4번 쪼개지면 10 → 8 → 6 → 3 → 1. 마지막 조각은 한 대면 죽는다.
 /// splitCounts가 {2,3,4,5}이고 프리팹 스케일이 5라면
 ///   5 → 4짜리 2개 → 3짜리 3개 → 2짜리 4개 → 1짜리 5개 → 소멸
 /// 배열 길이가 곧 쪼개질 수 있는 횟수다.
@@ -69,5 +71,11 @@ public class EnemySplit : Mob
         // 복제본은 부모의 지금 속도를 그대로 물려받았다.
         // 한 단계분만 얹으면 단계가 깊어질수록 저절로 누적된다.
         MoveSpeed += speedPerStep;
+
+        // 체력: 원본에서 마지막 단계의 1까지 고르게 줄인다.
+        // Awake가 이미 Max Health로 채웠으니 그 뒤에 덮어쓴다(Enemy.Awake 주석 참고)
+        int lastStep = splitCounts.Length;
+        float health = Mathf.Max(1f, Mathf.Round(Mathf.Lerp(MaxHealth, 1f, (float)step / lastStep)));
+        GetComponent<Health>().SetMaxHealth(health);
     }
 }

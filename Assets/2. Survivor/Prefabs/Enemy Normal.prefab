@@ -217,7 +217,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Mob
   maxHealth: 20
   moveSpeed: 2
-  expGemPrefab: {fileID: 6071812010105690718, guid: ee2e0907aee467e43b4f4c18c616a228, type: 3}
+  expGemPrefab: {fileID: 6071812010105690718, guid: 18fb8aa73a1676246ba88b49c1ad5c4f, type: 3}
   dropExpCount: 1
   dropScatter: 0.4
   despawnOnDeath: 1

@@ -116,7 +116,11 @@ public class HomingBullet : MonoBehaviour
 
     private bool IsTargetAlive() => _target != null && _target.gameObject.activeInHierarchy;
 
-    /// <summary>반경 안에서 가장 가까운 적을 고른다.</summary>
+    /// <summary>
+    /// 반경 안에서 가장 가까운 적을 고른다.
+    /// 적 레이어에는 보스가 쏜 탄도 같이 있다. 체력(Health)이 있는 것만 적으로 친다. 탄에는 체력이 없다.
+    /// 쫓는 자리도 콜라이더가 아니라 체력을 가진 몸(보스라면 본체)이다.
+    /// </summary>
     private void AcquireTarget()
     {
         _target = null;
@@ -131,11 +135,14 @@ public class HomingBullet : MonoBehaviour
             Collider2D hit = SearchBuffer[i];
             if (hit == null || !hit.gameObject.activeInHierarchy) continue;
 
-            float distance = ((Vector2)hit.transform.position - here).sqrMagnitude;
+            Health body = hit.GetComponentInParent<Health>();
+            if (body == null || body.IsDead) continue;
+
+            float distance = ((Vector2)body.transform.position - here).sqrMagnitude;
             if (distance >= best) continue;
 
             best = distance;
-            _target = hit.transform;
+            _target = body.transform;
         }
     }
 

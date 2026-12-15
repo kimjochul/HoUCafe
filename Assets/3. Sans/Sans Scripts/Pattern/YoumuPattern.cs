@@ -59,6 +59,9 @@ public class PatternOmen
 [System.Serializable]
 public class Pattern
 {
+    [Tooltip("콘솔 기록에 쓰는 이름. 비워두면 Inverse Pattern Parent(없으면 첫 단계 오브젝트)의 이름을 쓴다.")]
+    public string name;
+
     [Header("전조 (패턴 시작 시 한 번만)")]
     [Tooltip("반복해도 다시 나오지 않습니다. Omen을 비워두면 전조 없이 바로 시작합니다.")]
     public PatternOmen omen;
@@ -115,6 +118,9 @@ public class YoumuPattern : MonoBehaviour
     /// <summary>패턴 개수. BattleManager 등에서 참고할 수 있습니다.</summary>
     public int PatternCount => patterns != null ? patterns.Length : 0;
 
+    // 지금 재생 중인 패턴 번호 (콘솔 기록용)
+    private int playingIndex = -1;
+
     // 마지막으로 적용된 방향 (Random 중복 방지용)
     private GravityDir currentDir = GravityDir.Down;
 
@@ -160,7 +166,19 @@ public class YoumuPattern : MonoBehaviour
             return;
         }
 
+        playingIndex = index;
         StartCoroutine(PlayPattern(p));
+    }
+
+    /// <summary>콘솔 기록용 이름. "패턴 1 (Pattern 1)"</summary>
+    private string PatternLabel(Pattern p)
+    {
+        string name = !string.IsNullOrEmpty(p.name) ? p.name
+            : p.inversePatternParent != null ? p.inversePatternParent.name
+            : p.steps.Length > 0 && p.steps[0] != null && p.steps[0].obj != null ? p.steps[0].obj.name
+            : "이름 없음";
+
+        return $"패턴 {playingIndex} ({name})";
     }
 
     /// <summary>
@@ -177,6 +195,9 @@ public class YoumuPattern : MonoBehaviour
 
         PatternStep[] steps = pattern.steps;
         int repeat = Mathf.Max(1, pattern.repeat);
+
+        // [TEST] 이 패턴에서 받은 피해를 세기 시작한다
+        if (SansPlayerStatus.instance != null) SansPlayerStatus.instance.BeginPatternDamage();
 
         // [TEST] 테스트 모드에서는 BattleManager가 꺼져 있어 박스를 바꿔줄 쪽이 없으므로 직접 맞춘다
         if (isTest)
@@ -254,13 +275,14 @@ public class YoumuPattern : MonoBehaviour
 
         SetDirection(gravityOnFinish);
 
+        // [TEST] 이 패턴에서 받은 피해 합계 (테스트 무적일 때만 적힌다)
+        if (SansPlayerStatus.instance != null) SansPlayerStatus.instance.ReportPatternDamage(PatternLabel(pattern));
+
         // [TEST] 테스트 모드면 턴을 넘기지 않는다
         if (isTest) yield break;
 
         if (BattleManager.instance != null)
             BattleManager.instance.OnPatternFinished();
-        else if (SansPlayerStatus.instance != null)
-            SansPlayerStatus.instance.StartPlayerTurn();
     }
 
     /// <summary>

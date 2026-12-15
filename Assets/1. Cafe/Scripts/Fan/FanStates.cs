@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class FanStateMachine
@@ -64,9 +65,19 @@ public class SeatDownState : FanState
         // 경로의 마지막 지점이 앉는 자리라 위치는 이미 맞다. 의자 쪽을 보게만 돌린다
         fan.isSeated = true;
 
+        // 앉은 그림은 모든 손님이 같은 쪽으로 그려져 있다. Flip Facing(걷는 그림 전용)은 보지 않는다
         Vector3 currentScale = fan.transform.localScale;
         currentScale.x = fan.assignedChair.isLeft ? 1f : -1f;
         fan.transform.localScale = currentScale;
+
+        // 그림이 큰 손님은 앉는 자리를 옮긴다(Seat Offset). x는 의자 바깥쪽이 +
+        Vector2 offset = fan.seatOffset;
+        if (offset != Vector2.zero)
+        {
+            Vector3 world = new Vector3(fan.assignedChair.isLeft ? -offset.x : offset.x, offset.y, 0f);
+            Transform parent = fan.transform.parent;
+            fan.transform.localPosition += parent != null ? parent.InverseTransformVector(world) : world;
+        }
 
         fan.anim.SetTrigger("Sit");
 
@@ -267,7 +278,8 @@ public class EatState : FanState
             item.ChangeTo(food.leftover);
 
         // 2. 다 먹었으니 나갈 때 알아서 돈을 냅니다. (돈 표시 UI는 Chair가 상태를 보고 처리)
-        fan.TriggerPayCompleted(fan.orderItem.itemPrice);
+        //    Close로 쫓겨나서 먹다 만 거면 돈을 내지 않는다
+        if (!fan.KickedOut) fan.TriggerPayCompleted(fan.orderItem.itemPrice);
     }
 }
 
@@ -315,5 +327,79 @@ public class ExitState : FanState
     {
         if (fan.FollowPath())
             Object.Destroy(fan.gameObject);
+    }
+}
+
+/// <summary>
+/// 보스 손님(유유코, 코가사, 요우무)이 처음 들어와 인사하는 상태. 유카리처럼 호유에게 다가가서 말을 건다.
+///   입구 → 출발점(손님 길) → 호유를 향해 곧장 걷다가 거리가 Talk Distance(DayEventManager)가 되면 멈춘다
+///   → 호유 쪽을 보고 선 채(Idle) 대화 → 출발점으로 돌아가 next 상태(보통 WalkState)로
+/// 다가오기 시작할 때부터 대화가 끝날 때까지 호유는 못 움직인다.
+/// 대화는 DayEventManager의 Talks에서 talkKey로 찾는다. 호유나 대화 매니저가 없으면 인사 없이 next로 간다.
+/// </summary>
+public class GreetState : FanState
+{
+    private enum Step { ToStart, Approach, Talking, Back }
+
+    private readonly string talkKey;
+    private readonly System.Func<FanState> next;
+
+    private Step step;
+    private Player player;
+    private Vector3 start;
+
+    public GreetState(FanBase fan, FanStateMachine stateMachine, string talkKey, System.Func<FanState> next)
+        : base(fan, stateMachine)
+    {
+        this.talkKey = talkKey;
+        this.next = next;
+    }
+
+    public override void Enter()
+    {
+        Vector2 point = FanManager.Instance.startPoint;
+        start = new Vector3(point.x, point.y, 0f);
+
+        player = Object.FindAnyObjectByType<Player>();
+        step = Step.ToStart;
+        fan.StartPath(new List<Vector3> { start });
+    }
+
+    public override void Update()
+    {
+        switch (step)
+        {
+            case Step.ToStart:
+                if (!fan.FollowPath()) return;
+
+                if (player == null || DayEventManager.Instance == null)
+                {
+                    stateMachine.ChangeState(next());
+                    return;
+                }
+
+                player.Lock();
+                step = Step.Approach;
+                return;
+
+            case Step.Approach:
+                if (!fan.StepToward(player.transform.position, DayEventManager.Instance.TalkDistance)) return;
+
+                fan.StandIdle(player.transform.position.x);
+                step = Step.Talking;
+                DayEventManager.Instance.Play(talkKey, FinishTalk);
+                return;
+
+            case Step.Back:
+                if (fan.FollowPath()) stateMachine.ChangeState(next());
+                return;
+        }
+    }
+
+    private void FinishTalk()
+    {
+        player.Unlock();
+        step = Step.Back;
+        fan.StartPath(new List<Vector3> { start });
     }
 }

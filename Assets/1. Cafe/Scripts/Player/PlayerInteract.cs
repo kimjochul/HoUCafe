@@ -23,12 +23,20 @@ public class PlayerInteract : MonoBehaviour
         if (instance == null) instance = this;
         
         _player = GetComponent<Player>();
-        if (_player != null) _player.CheeringChanged += OnCheeringChanged;
+        if (_player != null)
+        {
+            _player.CheeringChanged += OnCheeringChanged;
+            _player.LockChanged += OnCheeringChanged;   // 대화로 묶일 때도 똑같이 E/Q를 숨겼다 되살린다
+        }
     }
 
     private void OnDestroy()
     {
-        if (_player != null) _player.CheeringChanged -= OnCheeringChanged;
+        if (_player != null)
+        {
+            _player.CheeringChanged -= OnCheeringChanged;
+            _player.LockChanged -= OnCheeringChanged;
+        }
     }
 
     // 응원 시작: 보고 있던 장비의 E/Q를 끈다 / 끝: 그때 할 수 있는 게 있을 때만 다시 띄운다
@@ -43,7 +51,7 @@ public class PlayerInteract : MonoBehaviour
 
     private void Update()
     {
-        if (_player != null && _player.isCheering) return;
+        if (_player != null && (_player.isCheering || _player.IsLocked)) return;
         
         // 1. 매 프레임 타겟을 찾고 UI만 업데이트 (입력 처리는 안 함)
         UpdateBatchBoxTarget();
@@ -158,20 +166,22 @@ public class PlayerInteract : MonoBehaviour
         return false;
     }
     
+    // 매 프레임 불린다. 거리 비교만 하면 되니 제곱근(Distance) 대신 제곱 거리로 비교하고,
+    // 목록에 이미 BaseEquipment로 들어 있으니 GetComponent로 다시 찾지 않는다
     private BaseEquipment GetClosestInteractableEquipment()
     {
         BaseEquipment closest = null;
-        float minDistance = Mathf.Infinity;
+        float minSqrDistance = Mathf.Infinity;
         Vector2 currentPosition = transform.position;
 
         foreach (BaseEquipment obj in interactableObjects)
         {
             if (obj == null) continue;
-            float distance = Vector2.Distance(currentPosition, obj.transform.position);
-            if (distance < minDistance)
+            float sqrDistance = ((Vector2)obj.transform.position - currentPosition).sqrMagnitude;
+            if (sqrDistance < minSqrDistance)
             {
-                minDistance = distance;
-                closest = obj.GetComponent<BaseEquipment>();
+                minSqrDistance = sqrDistance;
+                closest = obj;
             }
         }
         return closest;

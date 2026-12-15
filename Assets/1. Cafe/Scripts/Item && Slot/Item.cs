@@ -24,9 +24,16 @@ public class Item : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
     private Canvas _sortCanvas;      // 끄는 동안 맨 위에 그리려고 잠깐 붙이는 캔버스
     private Vector3 _scaleBeforeDrag;
 
-    public void InitializeItem(int id)
+    /// <summary>id로 아이템을 정한다(상점·DataManager처럼 번호만 가진 쪽). 실제 처리는 아래 ItemData 판이 한다.</summary>
+    public void InitializeItem(int id) => InitializeItem(DataManager.Instance.GetItemData(id));
+
+    /// <summary>
+    /// 에셋을 바로 받아 아이템을 정한다. 장비가 재료를 바꿀 때(ChangeTo)는 이미 에셋을 들고 있으니
+    /// id로 바꿨다가 목록에서 다시 찾지 않고 그대로 쓴다.
+    /// </summary>
+    public void InitializeItem(ItemData data)
     {
-        itemData = DataManager.Instance.GetItemData(id);
+        itemData = data;
         image.sprite = itemData.itemSprite;
 
         if (itemData.stackable)

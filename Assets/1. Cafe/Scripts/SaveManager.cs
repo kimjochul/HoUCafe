@@ -53,6 +53,9 @@ public class SaveManager : MonoBehaviour
         OnMoneyChanged?.Invoke(_money); // 구독 중인 UI들에게 갱신 지시
     }
 
+    // 버튼 OnClick(인스펙터)은 long 인자를 못 넘겨서 int 버전을 따로 둔다. 튜토리얼 버튼이 쓴다
+    public void AddMoney(int amount) => AddMoney((long)amount);
+
     public void AddReputation(int amount)
     {
         int before = _reputation;

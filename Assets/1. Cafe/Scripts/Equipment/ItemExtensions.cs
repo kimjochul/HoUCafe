@@ -23,8 +23,11 @@ public static class ItemExtensions
 
     public static void MoveTo(this Item item, Slot slot) => item.MoveTo(slot.transform);
 
-    /// <summary>id 대신 에셋 참조로 아이템을 바꾼다. (코드에서 숫자 id를 쓰지 않기 위함)</summary>
-    public static void ChangeTo(this Item item, ItemData data) => item.InitializeItem(data.id);
+    /// <summary>
+    /// id 대신 에셋 참조로 아이템을 바꾼다. (코드에서 숫자 id를 쓰지 않기 위함)
+    /// 에셋을 그대로 넘긴다. 예전에는 data.id로 바꿔 DataManager 목록에서 다시 찾았다.
+    /// </summary>
+    public static void ChangeTo(this Item item, ItemData data) => item.InitializeItem(data);
 
     /// <summary>하나를 소모한다. 스택이 0이 되거나 스택 아이템이 아니면 파괴한다.</summary>
     public static void ConsumeOne(this Item item)

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -24,6 +25,42 @@ public class Bullet : MonoBehaviour
     [Tooltip("맞히면 사라질지. 끄면 관통한다. OnHit을 덮어쓴 탄은 이 값을 쓰지 않을 수 있다.")]
     [SerializeField] private bool destroyOnHit = true;
 
+    // 지금 날아다니는 적 탄 전부. 보스가 페이즈를 넘기거나 죽을 때 한꺼번에 지운다(ClearEnemyBullets).
+    // 켜질 때 넣고 꺼질 때 빼므로, 장면을 훑어 찾을 필요가 없다
+    private static readonly HashSet<Bullet> EnemyBullets = new HashSet<Bullet>();
+    private static readonly List<Bullet> ClearBuffer = new List<Bullet>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetEnemyBullets() => EnemyBullets.Clear();
+
+    /// <summary>
+    /// 날아다니는 적 탄을 전부 없앤다. breakEffect가 있으면 탄 자리마다 부서지는 이펙트를 튼다(풀에서 꺼낸다).
+    /// 보스가 페이즈를 넘길 때와 죽을 때 VamBoss가 부른다.
+    ///
+    /// owner를 주면 그쪽이 쏜 탄(Owner가 같은 탄)만 없앤다. 코가사전 Face 하나가 쓰러질 때
+    /// 다른 Face의 탄은 남기고 제 탄만 치우는 데 쓴다.
+    /// </summary>
+    public static void ClearEnemyBullets(GameObject breakEffect, Object owner = null)
+    {
+        // 반납하면 OnDisable에서 집합이 바뀌므로 먼저 옮겨 담고 돈다
+        ClearBuffer.Clear();
+        ClearBuffer.AddRange(EnemyBullets);
+
+        VamPoolManager pool = VamPoolManager.Instance;
+        foreach (Bullet bullet in ClearBuffer)
+        {
+            if (bullet == null || !bullet.isActiveAndEnabled) continue;
+            if (owner != null && bullet.Owner != owner) continue;
+
+            if (breakEffect != null && pool != null)
+                pool.Spawn(breakEffect, bullet.transform.position, Quaternion.identity);
+
+            if (pool != null) pool.Despawn(bullet.gameObject);
+            else Destroy(bullet.gameObject);
+        }
+        ClearBuffer.Clear();
+    }
+
     private Vector2 _direction = Vector2.right;
     private float _damage = 1f;
     private float _life;
@@ -34,6 +71,10 @@ public class Bullet : MonoBehaviour
 
     // 플레이어 탄인지(hitMask에 Player가 없으면 플레이어 탄). 시간 느리게에 안 느려진다.
     private bool _isPlayerBullet;
+
+    // 플레이어 부적의 그림과 원래 색. 쏠 때마다 톱니 설정의 투명도를 알파로 입힌다
+    private SpriteRenderer _renderer;
+    private Color _baseColor;
 
     /// <summary>
     /// 이 탄이 쓰는 한 프레임 시간. 플레이어 탄은 시간 느리게에 안 느려지고, 적 탄은 같이 느려진다.
@@ -46,6 +87,12 @@ public class Bullet : MonoBehaviour
 
     /// <summary>지금 날아가는 방향. 상속한 탄이 반사 같은 걸 계산할 때 쓴다.</summary>
     protected Vector2 Direction => _direction;
+
+    /// <summary>
+    /// 이 탄을 쏜 쪽. 쏜 쪽이 꺼낸 직후 넣고, 풀로 돌아갈 때(OnDisable) 비운다.
+    /// 그래서 풀에서 다시 꺼낸 탄이 앞 주인의 것으로 잘못 치워지지 않는다. 안 넣으면 null.
+    /// </summary>
+    public Object Owner { get; set; }
 
     /// <summary>맞힐 대상 레이어. 상속한 탄이 설정을 검사할 때 쓴다.</summary>
     protected LayerMask HitMask => hitMask;
@@ -65,8 +112,23 @@ public class Bullet : MonoBehaviour
         int playerLayer = LayerMask.NameToLayer("Player");
         _isPlayerBullet = playerLayer < 0 || (hitMask.value & (1 << playerLayer)) == 0;
 
+        _renderer = GetComponentInChildren<SpriteRenderer>();
+        if (_renderer != null) _baseColor = _renderer.color;
+
         if (hitMask.value == 0)
             Debug.LogError($"[Bullet] {name}의 hitMask가 비어 있다. 아무것도 못 맞힌다.", this);
+    }
+
+    // 상속한 탄도 OnEnable/OnDisable을 쓰면 override하고 base를 불러야 한다(유니티는 가장 아래 것 하나만 부른다)
+    protected virtual void OnEnable()
+    {
+        if (!_isPlayerBullet) EnemyBullets.Add(this);
+    }
+
+    protected virtual void OnDisable()
+    {
+        EnemyBullets.Remove(this);
+        Owner = null;
     }
 
     /// <summary>
@@ -85,6 +147,9 @@ public class Bullet : MonoBehaviour
         _damage = damage;
         _life = lifeOverride > 0f ? lifeOverride : lifetime;
         _speed = speedOverride > 0f ? speedOverride : speed;
+
+        if (_isPlayerBullet && _renderer != null)
+            _renderer.color = new Color(_baseColor.r, _baseColor.g, _baseColor.b, _baseColor.a * TalismanSettings.Opacity);
 
         SetDirection(direction);
     }

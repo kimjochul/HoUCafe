@@ -17,17 +17,40 @@ public class Yuyuko : FanBase
     public float waitChairLimit = 20f;                // 빈 의자를 기다리는 최대 시간
     public bool leaveOnFail = false;                  // 실패하면 남은 라운드 포기하고 퇴장
 
+    [Header("음식 기다리는 시간 (라운드마다 줄어든다)")]
+    [Tooltip("1라운드에 음식을 기다리는 시간(초).")]
+    public float firstDishTime = 60f;
+    [Tooltip("라운드마다 줄어드는 시간(초). 60, 55, 50 …")]
+    public float dishTimeStep = 5f;
+    [Tooltip("이보다 짧아지지는 않는다(초).")]
+    public float minDishTime = 5f;
+
+    [Header("마지막 라운드")]
+    [Tooltip("마지막 라운드에 주문할 아이템 번호(999 호유 파스타). 음식을 미리 다 만들어 둬도 마지막 한 접시는 따로 만들어야 한다. " +
+             "-1이면 마지막 라운드도 무작위.")]
+    public int lastOrderId = 999;
+
     [Header("등장 대화")]
-    [Tooltip("출발점(OPEN 팻말 위)에 도착하면 할 대화. DayEventManager의 Talks에 적은 Key와 같아야 한다.")]
+    [Tooltip("들어와서 호유에게 다가가 할 대화(GreetState). DayEventManager의 Talks에 적은 Key와 같아야 한다.")]
     public string introTalkKey = "Yuyuko";
+
+    [Tooltip("다 먹고(클리어) 일어나 호유에게 걸어와서 할 대화. 끝나면 나간다.")]
+    public string clearTalkKey = "YuyukoClear";
+
+    [Header("클리어 보상 (가진 돈 2배)")]
+    [Tooltip("클리어 창(레시피 해금 창)에 띄울 그림.")]
+    public Sprite clearSprite;
+    public string clearMessage = "돈이 2배로 늘어났습니다!";
 
     public int CurrentRound { get; private set; }     // 1 ~ maxRounds
     public bool IsFinished { get; private set; }      // 더 이상 라운드를 진행하지 않음
     public bool HasNextRound => CurrentRound < maxRounds;
+    public bool IsCleared => !IsFinished && !HasNextRound;   // 마지막 라운드까지 다 먹었다
 
     // 보스 전용 상태
     public BossRelocateState RelocateState { get; private set; }
-    public BossIntroState IntroState { get; private set; }
+    public GreetState IntroState { get; private set; }
+    public BossClearState ClearState { get; private set; }
 
     // UI용 (예: "3 / 11")
     public event Action<int, int> OnRoundChanged;
@@ -35,70 +58,61 @@ public class Yuyuko : FanBase
     /// <summary>보스가 퇴장해 사라질 때. true면 모든 라운드를 마친 것(클리어), false면 중간에 끝남(실패 퇴장, 강제 퇴장).</summary>
     public static event Action<bool> BossEnded;
 
+    /// <summary>유유코가 가게에 오거나(Current 생김) 떠날 때(Current 비움). 타임스톱 버튼이 보일지 다시 정한다.</summary>
+    public static event Action CurrentChanged;
+
     // Domain Reload를 꺼 두면 이전 플레이의 구독이 남는다. 시작할 때 비운다
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => BossEnded = null;
+    private static void ResetStatics()
+    {
+        BossEnded = null;
+        CurrentChanged = null;
+    }
 
     private bool _failedThisRound;
-    private bool _openWasOn, _closeWasOn;   // 숨기기 전 팻말 상태
 
     private void OnEnable()
     {
         Current = this;
         OnAngryExited += HandleRoundFailed;
-        HideSigns();
+        HideShopSigns();   // 보스가 있는 동안 OPEN/CLOSE 팻말을 숨긴다
+        CurrentChanged?.Invoke();
     }
 
     private void OnDestroy()
     {
         if (!gameObject.scene.isLoaded) return;   // 씬을 닫거나 게임을 끌 때는 보스전 결과가 아니다
-        BossEnded?.Invoke(!IsFinished && !HasNextRound);
+
+        if (IsCleared) GiveClearReward();   // 클리어 대화가 끝나고 나간 뒤에 창이 뜬다
+        BossEnded?.Invoke(IsCleared);
     }
 
     private void OnDisable()
     {
+        ShowGauge(_gaugeChair, false);
+        _gaugeChair = null;
         OnAngryExited -= HandleRoundFailed;
         if (Current == this) Current = null;
-        RestoreSigns();
-    }
-
-    // 보스가 있는 동안 OPEN/CLOSE 팻말을 숨긴다
-    private void HideSigns()
-    {
-        DayManager day = DayManager.Instance;
-        if (day == null || day.openButton == null || day.closeButton == null) return;
-
-        _openWasOn = day.openButton.gameObject.activeSelf;
-        _closeWasOn = day.closeButton.gameObject.activeSelf;
-        day.openButton.gameObject.SetActive(false);
-        day.closeButton.gameObject.SetActive(false);
-    }
-
-    // 보스가 나가면 원래대로
-    private void RestoreSigns()
-    {
-        DayManager day = DayManager.Instance;
-        if (day == null || day.openButton == null || day.closeButton == null) return;
-
-        day.openButton.gameObject.SetActive(_openWasOn);
-        day.closeButton.gameObject.SetActive(_closeWasOn);
-    }
-
-    /// <summary>등장 대화를 한다(대사는 DayEventManager의 Talks). 끝나면 done.</summary>
-    public void PlayIntro(Action done)
-    {
-        if (DayEventManager.Instance != null) DayEventManager.Instance.Play(introTalkKey, done);
-        else done();
+        RestoreShopSigns();
+        CurrentChanged?.Invoke();
     }
 
     private void HandleRoundFailed(int penalty) => _failedThisRound = true;
+
+    // 다 먹고 나가면 가진 돈이 2배가 되고, 민생 지원금처럼 해금 창을 띄운다
+    private void GiveClearReward()
+    {
+        SaveManager.Instance.AddMoney(SaveManager.Instance.Money);
+        if (RecipeManager.Instance != null) RecipeManager.Instance.ShowUnlockPopup(clearSprite, clearMessage, null);
+    }
 
     protected override void InitializeStates()
     {
         base.InitializeStates();
 
         RelocateState = new BossRelocateState(this, StateMachine);
-        IntroState = new BossIntroState(this, StateMachine);
+        IntroState = new GreetState(this, StateMachine, introTalkKey, () => WalkState);
+        ClearState = new BossClearState(this, StateMachine);
 
         // ★ 일어난 직후 "퇴장 vs 자리 이동"을 결정하도록 StandUpState를 보스용으로 교체
         StandUpState = new BossStandUpState(this, StateMachine);
@@ -122,13 +136,15 @@ public class Yuyuko : FanBase
         CurrentRound = 1;
         IsFinished = false;
         _failedThisRound = false;
+        forcedOrderIndex = IsLastRound(CurrentRound) ? lastOrderId : -1;
 
         base.SetupGuest(seat); // 의자 배정 + 주문 결정 + WalkState 시작
 
-        // 첫 라운드는 바로 자리로 가지 않고, 출발점까지만 걸어가서 대화부터 한다
+        // 첫 라운드는 바로 자리로 가지 않고, 호유에게 다가가 인사부터 한다
         if (StateMachine.CurrentState == WalkState) StateMachine.ChangeState(IntroState);
 
         eatTime = bossEatTime; // ★ 인스펙터의 eatTime 값보다 우선
+        dishTime = DishTimeFor(CurrentRound);
         needCheer = UnityEngine.Random.value < cheerChance;
 
         OnRoundChanged?.Invoke(CurrentRound, maxRounds);
@@ -145,7 +161,7 @@ public class Yuyuko : FanBase
         Chair next = FanManager.Instance.GetRandomEmptyChair();
         if (next == null) return false; // 빈 자리 없음 → 다음 프레임에 재시도
 
-        int orderIndex = RecipeManager.Instance.GetRandomOpenedRecipeIndex();
+        int orderIndex = IsLastRound(CurrentRound + 1) ? lastOrderId : RecipeManager.Instance.GetRandomOpenedRecipeIndex();
         if (orderIndex == -1)
         {
             Debug.LogWarning("[Yuyuko] 열린 레시피가 없어 주문을 만들지 못했습니다.");
@@ -168,6 +184,7 @@ public class Yuyuko : FanBase
         orderItem = DataManager.Instance.GetItemData(orderIndex);
 
         CurrentRound++;
+        dishTime = DishTimeFor(CurrentRound);
         OnRoundChanged?.Invoke(CurrentRound, maxRounds);
         Debug.Log($"<color=magenta>[Yuyuko] {CurrentRound}/{maxRounds} 라운드 시작 — {orderItem.itemName} 주문</color>");
 
@@ -180,6 +197,39 @@ public class Yuyuko : FanBase
     /// 시간 초과(주문, 음식, 응원 대기)는 그대로 실패다.
     /// </summary>
     public override void ReceiveFood(bool isCorrect) => base.ReceiveFood(true);
+
+    // 마지막 라운드이고 정해 둔 주문(Last Order Id)이 있는지
+    private bool IsLastRound(int round) => round == maxRounds && lastOrderId >= 0;
+
+    // round라운드에 음식을 기다리는 시간. 60, 55, 50 … (Min Dish Time 아래로는 안 간다)
+    private float DishTimeFor(int round) => Mathf.Max(minDishTime, firstDishTime - dishTimeStep * (round - 1));
+
+    // ───────── 기다리는 게이지 ─────────
+    // 주문, 음식을 기다리는 동안 앉은 의자의 게이지(수리 게이지와 같은 것)에 남은 시간을 보여 준다.
+    // 손님 상태는 FanBase.Update가 매 프레임 돌리므로 거기에 얹는다(새 Update를 만들지 않는다)
+    private Chair _gaugeChair;
+
+    protected override void Update()
+    {
+        base.Update();
+
+        bool waitOrder = StateMachine.CurrentState == WaitOrderState;
+        Chair chair = waitOrder || StateMachine.CurrentState == WaitDishState ? assignedChair : null;
+        if (_gaugeChair != chair)
+        {
+            ShowGauge(_gaugeChair, false);
+            _gaugeChair = chair;
+            ShowGauge(chair, true);
+        }
+
+        if (chair != null)
+            chair.UpdateTimerUI(Mathf.Max(0f, waitOrder ? waitOrderTime : waitDishTime), waitOrder ? orderTime : dishTime);
+    }
+
+    private static void ShowGauge(Chair chair, bool on)
+    {
+        if (chair != null && chair.fillUI != null) chair.fillUI.transform.parent.gameObject.SetActive(on);
+    }
 
     /// <summary>남은 라운드를 포기하고 다음 퇴장 시점에 실제로 나가게 한다.</summary>
     public void Finish() => IsFinished = true;
@@ -227,7 +277,51 @@ public class BossStandUpState : StandUpState
         if (!boss.IsFinished && boss.HasNextRound)
             stateMachine.ChangeState(boss.RelocateState);
         else
+            stateMachine.ChangeState(boss.IsCleared ? boss.ClearState : boss.ExitState);
+    }
+}
+
+/// <summary>
+/// 클리어: 일어나서 호유에게 대화 거리까지 걸어와 클리어 대화(Clear Talk Key)를 하고 나간다(코가사가 다 먹고 다가오는 것과 같다).
+/// 다가올 때부터 대화가 끝날 때까지 호유는 못 움직인다.
+/// </summary>
+public class BossClearState : FanState
+{
+    private readonly Yuyuko boss;
+    private Player player;
+    private bool approaching;
+
+    public BossClearState(Yuyuko fan, FanStateMachine stateMachine) : base(fan, stateMachine)
+    {
+        boss = fan;
+    }
+
+    public override void Enter()
+    {
+        player = UnityEngine.Object.FindAnyObjectByType<Player>();
+        approaching = player != null && DayEventManager.Instance != null;
+        if (!approaching)
+        {
             stateMachine.ChangeState(boss.ExitState);
+            return;
+        }
+
+        player.Lock();
+        boss.isSeated = false;
+        boss.StandIdle(player.transform.position.x);
+    }
+
+    public override void Update()
+    {
+        if (!approaching || !boss.StepToward(player.transform.position, DayEventManager.Instance.TalkDistance)) return;
+
+        approaching = false;
+        boss.StandIdle(player.transform.position.x);
+        DayEventManager.Instance.Play(boss.clearTalkKey, () =>
+        {
+            player.Unlock();
+            stateMachine.ChangeState(boss.ExitState);
+        });
     }
 }
 
@@ -266,34 +360,5 @@ public class BossRelocateState : FanState
             boss.Finish();
             stateMachine.ChangeState(boss.ExitState);
         }
-    }
-}
-/// <summary>
-/// 보스 첫 등장. 입구 → 출발점(OPEN 팻말 위)까지 걷고, 도착하면 대화.
-/// 대화가 끝나면 WalkState로 넘어가 출발점부터 의자까지 평소처럼 걷는다.
-/// </summary>
-public class BossIntroState : FanState
-{
-    private readonly Yuyuko boss;
-    private bool talking;
-
-    public BossIntroState(Yuyuko fan, FanStateMachine stateMachine) : base(fan, stateMachine)
-    {
-        boss = fan;
-    }
-
-    public override void Enter()
-    {
-        talking = false;
-        Vector2 start = FanManager.Instance.startPoint;
-        boss.StartPath(new List<Vector3> { new Vector3(start.x, start.y, 0f) });
-    }
-
-    public override void Update()
-    {
-        if (talking || !boss.FollowPath()) return;
-
-        talking = true;
-        boss.PlayIntro(() => stateMachine.ChangeState(boss.WalkState));
     }
 }

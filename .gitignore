@@ -47,3 +47,7 @@ sysinfo.txt
 
 # 치지직 연동 테스트용 node 패키지
 node_modules/
+
+# 서바이버 맵 타일 (에셋 스토어 Backyard - Free, Kittens and Elves at Work. 재배포 불가)
+/[Aa]ssets/2. Survivor/Backyard - Free/
+/[Aa]ssets/2. Survivor/Backyard - Free.meta

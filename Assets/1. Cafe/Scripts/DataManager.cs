@@ -13,11 +13,32 @@ public class DataManager : MonoBehaviour
     [Header("아이템 프리펩")]
     public GameObject itemPrefab;
 
+    // id → 아이템. 아이템이 150개가 넘어서, 찾을 때마다 목록을 처음부터 훑지 않고 한 번 만든 표에서 바로 꺼낸다.
+    // 처음 찾을 때 만든다. 같은 id가 여러 개면 목록에서 앞의 것을 쓴다(예전 선형 검색과 같은 결과)
+    private Dictionary<int, ItemData> _byId;
+
     private void Awake()
     {
         if (Instance == null)
             Instance = this;
     }
+
+    private void BuildLookup()
+    {
+        _byId = new Dictionary<int, ItemData>(itemDataList.Count);
+
+        foreach (ItemData data in itemDataList)
+        {
+            if (data == null) continue;
+            if (!_byId.TryAdd(data.id, data))
+                Debug.LogWarning($"[DataManager] id {data.id}가 겹친다: '{_byId[data.id].itemName}'과 '{data.itemName}'. 앞의 것을 쓴다.", this);
+        }
+    }
+
+#if UNITY_EDITOR
+    // 인스펙터에서 목록을 고치면 표를 다시 만든다
+    private void OnValidate() => _byId = null;
+#endif
 
     /// <summary>
     /// Item Data List의 id, 이름, 가격을 콘솔에 한 번에 찍는다. 플레이하지 않아도 된다.
@@ -44,13 +65,9 @@ public class DataManager : MonoBehaviour
 
     public ItemData GetItemData(int id)
     {
-        for (int i = 0; i < itemDataList.Count; i++)
-        {
-            if (itemDataList[i].id == id)
-            {
-                return itemDataList[i];
-            }
-        }
+        if (_byId == null) BuildLookup();
+
+        if (_byId.TryGetValue(id, out ItemData data)) return data;
 
         Debug.LogError($"{id}번 ID에 해당하는 아이템 정보가 없다");
         return null;

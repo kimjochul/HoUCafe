@@ -176,8 +176,8 @@ public class VamLuna : MonoBehaviour
         Transform player = GameManager.Instance != null ? GameManager.Instance.Player : null;
         if (player == null) return;
 
-        transform.position = Vector2.MoveTowards(
-            transform.position, player.position, moveSpeed * Time.deltaTime);
+        Vector2 next = Vector2.MoveTowards(transform.position, player.position, moveSpeed * Time.deltaTime);
+        transform.position = BossArena.Clamp(next, new Vector2(-17f, -17f), new Vector2(17f, 17f));
     }
 
     // ───────────────────────── 상시 포위 사격 ─────────────────────────
@@ -201,8 +201,8 @@ public class VamLuna : MonoBehaviour
                                     // 자리마다 그중 하나를 골라 한 발만 쏜다
         float leadDistance = 4f;    // 플레이어에게서 이만큼 떨어진 자리를 노린다.
                                     // 이 값이 곧 "서 있으면 안전한 주머니"의 크기다
-        float speed = 9f;
-        float life = 6f;            // 가장자리에서 반대편까지 54칸. 모서리에서 쏴도 닿는다
+        float speed = 6.75f;        // 경기장이 화면 한 장이라 너무 빠르면 못 본다(처음 9 → 4.5 → 1.5배)
+        float life = 12f;           // 속도를 절반으로 줄인 만큼 두 배. 모서리에서 쏴도 반대편까지 닿는다
 
         _surroundTimer -= Time.deltaTime;
         if (_surroundTimer > 0f) return;
@@ -228,7 +228,8 @@ public class VamLuna : MonoBehaviour
             Vector2 aim = player + BossAim.FromAngle(aimStep * Random.Range(0, aimCount)) * leadDistance;
 
             // 패턴 탄과 구분되게 다른 스프라이트의 탄으로 나간다
-            Shoot(source, BossAim.Toward(source, aim), speed, life, surroundBullet);
+            Vector2 from = BossArena.Origin + source;   // 경기장 가운데 기준
+            Shoot(from, BossAim.Toward(from, aim), speed, life, surroundBullet);
         }
     }
 
@@ -389,16 +390,19 @@ public class VamLuna : MonoBehaviour
     /// </summary>
     private IEnumerator Pattern_3()
     {
-        // 15 x 2.6 = 36.4칸. 맵 너비 34보다 길어야 벽 끝에 서서 그냥 흘려보낼 수 없다.
-        int columns = 15;           // 한 줄을 이루는 탄 수
+        // 8 x 5.2 = 41.6칸. 맵 너비 34보다 길어야 벽 끝에 서서 그냥 흘려보낼 수 없다.
+        // 간격을 두 배로 넓힌 만큼 탄 수를 절반으로 줄여 줄 길이를 거의 그대로 둔다
+        int columns = 8;            // 한 줄을 이루는 탄 수
         int rows = 3;               // 줄 수
-        float spacing = 2.6f;       // 같은 줄에서 탄 사이 간격. 이 틈이 곧 통로다
+        float spacing = 5.2f;       // 같은 줄에서 탄 사이 간격. 이 틈이 곧 통로다
         float tilt = 5f;            // 궤도 경사. 살짝 기울여 격자처럼 보이게
-        float speed = 6f;
-        float life = 8f;            // 맵 밖에서 출발해 반대편까지 쓸고 가야 한다.
+        float speed = 4.5f;         // 처음 6 → 3 → 1.5배
+        float life = 16f;           // 맵 밖에서 출발해 반대편까지 쓸고 가야 한다. 속도를 절반으로 줄인 만큼 두 배.
                                     // 짧으면 벽이 맵 한가운데서 증발한다
         float interval = 6f;      // 한 번에 두 벽이 나가므로 더 줄이면 앞 묶음과 겹친다
-        float edge = 20f;           // 맵 밖 이만큼에서 생겨 들어온다
+        float edge = 20f;           // 경기장이 없을 때: 맵 밖 이만큼에서 생겨 들어온다
+        float arenaGap = 1f;        // 경기장이 있을 때: 경기장 테두리 바로 바깥 이만큼에서 생긴다.
+                                    // 플레이어는 경기장을 못 벗어나니 멀리서 출발할 필요가 없다
 
         // 줄과 줄 사이 거리. 이게 곧 "옆으로 걸어갈 시간"이다.
         // 6이고 탄속이 6이면 줄 사이가 1초. 플레이어 속도가 5니까 그동안 5칸 움직인다.
@@ -417,7 +421,12 @@ public class VamLuna : MonoBehaviour
 
                 Vector2 inward = BossAim.FromAngle(facing + 180f);
                 Vector2 along = BossAim.FromAngle(facing + 90f + tilt);
-                Vector2 start = BossAim.FromAngle(facing) * edge;
+                // 좌우(0, 180도)에서 오면 경기장 가로 절반, 위아래에서 오면 세로 절반만큼 떨어진 테두리 밖
+                bool horizontal = (pick == 0 ? firstSide : secondSide) % 2 == 0;
+                float reach = BossArena.Active
+                    ? (horizontal ? BossArena.HalfSize.x : BossArena.HalfSize.y) + arenaGap
+                    : edge;
+                Vector2 start = BossArena.Origin + BossAim.FromAngle(facing) * reach;   // 경기장 가운데 기준
 
                 for (int row = 0; row < rows; row++)
                 {
@@ -457,15 +466,15 @@ public class VamLuna : MonoBehaviour
 
     private IEnumerator Pattern_4()
     {
-        int count = 24;
-        int gapWidth = 1;               // 비워 둘 칸 수. 한 칸이면 15도짜리 바늘구멍이다
+        int count = 12;
+        int gapWidth = 1;               // 비워 둘 칸 수. 12발이면 한 칸이 30도짜리 구멍이다
         float minRadius = 1.7f;           // 가장 오므렸을 때
         float maxRadius = 8f;          // 가장 벌어졌을 때
-        float pulseTime = 1f;         // 한쪽으로 움직이는 시간. 한 번 숨쉬는 데 이것의 두 배
+        float pulseTime = 1.333f;     // 한쪽으로 움직이는 시간. 한 번 숨쉬는 데 이것의 두 배. 길수록 천천히 숨쉰다(2초의 1.5배 빠르기)
         int pulses = 2;                 // 몇 번 숨쉬고 터뜨릴지
-        float degreesPerSecond = 40f;   // 숨쉬는 동안 고리도 천천히 돈다. 틈이 같이 돌아간다
-        float releaseSpeed = 9f;
-        float releaseLife = 4f;         // 고리가 풀려 바깥으로 날아간 뒤의 수명
+        float degreesPerSecond = 30f;   // 숨쉬는 동안 고리도 천천히 돈다. 틈이 같이 돌아간다
+        float releaseSpeed = 6.75f;
+        float releaseLife = 8f;         // 고리가 풀려 바깥으로 날아간 뒤의 수명. 속도를 절반으로 줄인 만큼 두 배
         float restTime = 1.2f;
 
         // 정해진 시간 안에 최소에서 최대까지 가려면 초당 이만큼 움직여야 한다.
@@ -516,7 +525,7 @@ public class VamLuna : MonoBehaviour
         float telegraphSpeed = 1.5f;
         float telegraphLife = 15f;       // 느린 예고 탄. 길게 살아야 고리가 화면에 남는다
         float telegraphTime = 1.1f;     // 예고 고리가 퍼지는 걸 보여주는 시간
-        int burstCount = 32;
+        int burstCount = 16;            // 예고 고리와 같은 수라 예고 탄 사이사이에 정확히 하나씩 나간다
         float burstSpeed = 7.5f;
         float burstLife = 2.5f;         // 빠른 탄. 짧게 끊어 화면을 금방 비운다
         float restTime = 1.6f;

@@ -63,6 +63,7 @@ public class SansDialogManager : MonoBehaviour, IDialogView<DialogLine>
         if (instance == null) instance = this;
         else Destroy(gameObject);
 
+        dialog.Advanced += SansSfx.Select;   // Z로 넘길 때 "띵"
         ShowBox(null);
     }
 
@@ -118,6 +119,9 @@ public class SansDialogManager : MonoBehaviour, IDialogView<DialogLine>
         SetText(speaker, text);
     }
 
+    /// <summary>대사 한 줄이 화면에 뜰 때마다 불린다(줄마다 연출을 바꾸고 싶을 때).</summary>
+    public event Action<DialogLine> LineShown;
+
     /// <summary>진행 중인 대화를 즉시 중단한다. 콜백은 호출하지 않는다.</summary>
     public void Stop() => dialog.Stop();
 
@@ -132,6 +136,7 @@ public class SansDialogManager : MonoBehaviour, IDialogView<DialogLine>
     {
         ShowBox(line.speaker);
         SetText(line.speaker, line.text);
+        LineShown?.Invoke(line);
     }
 
     void IDialogView<DialogLine>.Close()

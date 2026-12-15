@@ -30,6 +30,31 @@ public abstract class FanBase : MonoBehaviour
     [Min(0.01f)]
     public float moveSpeed = 1f;
 
+    [Tooltip("걷는·서 있는 그림이 보통 손님과 반대쪽을 보고 그려져 있으면 켠다(유유코, 요우무, 코가사). " +
+             "켜면 걷는 방향과 대화할 때 보는 방향이 반대로 뒤집힌다. 앉은 그림은 상관없다(의자 쪽을 본다).")]
+    public bool flipFacing;
+
+    [Header("자리 보정 (그림이 큰 손님)")]
+    // 단위는 유니티 칸. x는 의자 바깥쪽이 +(왼쪽 의자는 왼쪽, 오른쪽 의자는 오른쪽), y는 위가 +. 보통 손님은 전부 0.
+    // ※ 플레이 중에 손님 오브젝트에서 고치면 애니메이터가 처음 상태(걷기)로 돌아간다. 맞출 땐 프리팹을 고칠 것.
+    [Tooltip("앉는 자리. 앉는 순간에 적용된다.")]
+    public Vector2 seatOffset;
+
+    [Tooltip("E/Q 버튼 위치.")]
+    public Vector2 eqOffset;
+
+    [Tooltip("\"...\" 말풍선 위치.")]
+    public Vector2 dotsOffset;
+
+    [Tooltip("기다리는 시간 게이지 위치.")]
+    public Vector2 gaugeOffset;
+
+    [Tooltip("게이지를 이만큼(도) 더 돌린다. 90이면 가로 게이지가 세로로 서고 아래에서부터 찬다.")]
+    public float gaugeAngle;
+
+    [Tooltip("주문·응원 말풍선과 결제 금액을 이만큼 위로 올린다.")]
+    public float uiRaise;
+
     [Header("Settings")]
     public float orderTime = 15f;
     [HideInInspector] public float waitOrderTime;
@@ -68,9 +93,22 @@ public abstract class FanBase : MonoBehaviour
     private readonly List<Vector3> _path = new List<Vector3>();
     private int _pathIndex;
 
+    // 걷는 동안 매 프레임 애니메이터에 값을 넣는다. 문자열 대신 미리 구한 해시로 넘긴다
+    private static readonly int IsUpHash = Animator.StringToHash("isUp");
+    private static readonly int IsDownHash = Animator.StringToHash("isDown");
+    private static readonly int IsWalkHash = Animator.StringToHash("isWalk");
+    private static readonly int IdleHash = Animator.StringToHash("Idle");
+
+    private bool _hasIdle;   // 애니메이터에 Idle 트리거가 있는지. 없는 걸 건드리면 매번 경고가 뜬다
+    private bool _openWasOn, _closeWasOn;   // 숨기기 전 OPEN/CLOSE 팻말 상태
+
     protected virtual void Awake()
     {
         if (anim == null) anim = GetComponentInChildren<Animator>();
+
+        if (anim != null)
+            foreach (AnimatorControllerParameter p in anim.parameters)
+                if (p.nameHash == IdleHash) _hasIdle = true;
 
         StateMachine = new FanStateMachine();
         InitializeStates();
@@ -125,6 +163,7 @@ public abstract class FanBase : MonoBehaviour
         assignedChair.isUsed = true;
 
         hasPaid = false; // ★ 재사용 대비 초기화
+        KickedOut = false;
         isSeated = false;
 
         // 모메모에 큥 필요한가
@@ -146,6 +185,12 @@ public abstract class FanBase : MonoBehaviour
 
     public void Interact() => StateMachine.CurrentState?.Interact();
 
+    /// <summary>
+    /// 의자가 서빙을 받기 전에 묻는다. true면 받지 않는다(음식은 손에 남는다).
+    /// 정해진 음식만 받는 손님(BossVisitor)이 다른 음식을 거절할 때 쓴다. 보통 손님은 다 받는다.
+    /// </summary>
+    public virtual bool RefusesFood(FoodData food) => false;
+
     public virtual void ReceiveFood(bool isCorrect)
     {
         StateMachine.CurrentState?.ProvideFood(isCorrect);
@@ -166,24 +211,88 @@ public abstract class FanBase : MonoBehaviour
         }
     }
 
-    // 강제로 쫓아내는 기능
+    /// <summary>Close로 쫓겨났는지. 먹던 중이었어도 돈을 내지 않는다(EatState가 본다).</summary>
+    public bool KickedOut { get; private set; }
+
+    // 강제로 쫓아내는 기능 (영업 중 Close)
+    //   나가는 중(일어남, 퇴장)이 아니면 어떤 상태든(응원 대기, 기뻐함, 먹는 중 포함) 돈 없이 화내고 나간다(명성 -1)
+    //   돈과 명성은 다 먹고 일어날 때만 오른다
     public virtual void ForceKickOut()
     {
         var current = StateMachine.CurrentState;
 
-        // EatState이거나 그 이전 상태인 경우 (불만족 처리)
-        if (current != StandUpState && current != ExitState)
+        // 이미 화났으면 그대로 둔다(화를 두 번 내면 명성이 두 번 깎인다)
+        if (current == FailState || current == ExitState) return;
+
+        if (current == StandUpState)
         {
-            StateMachine.ChangeState(FailState); // 알아서 화내고 패널티 이벤트 발생
+            StateMachine.ChangeState(ExitState);   // 이미 돈 내고 일어난 손님은 정상 퇴장
+            return;
         }
-        else
+
+        KickedOut = true;
+        StateMachine.ChangeState(FailState); // 알아서 화내고 패널티 이벤트 발생
+    }
+
+    // ───────────────────────── 대화용 ─────────────────────────
+
+    /// <summary>
+    /// target(월드 좌표)을 향해 한 프레임 걷는다. 거리가 stopDistance 이하가 되면 멈추고 true.
+    /// 걷는 속도와 애니메이션은 FollowPath와 같다(fanSpawner 기준 로컬로 moveSpeed).
+    /// </summary>
+    public bool StepToward(Vector3 target, float stopDistance)
+    {
+        if (Vector2.Distance(transform.position, target) <= stopDistance)
         {
-            // 이미 다 먹고 일어났거나 나가는 중인 경우 (정상 퇴장)
-            if (current != ExitState)
-            {
-                StateMachine.ChangeState(ExitState);
-            }
+            SetWalkAnimation(Vector3.zero);
+            return true;
         }
+
+        Vector3 start = transform.localPosition;
+        Vector3 local = transform.parent != null ? transform.parent.InverseTransformPoint(target) : target;
+        local.z = start.z;
+
+        transform.localPosition = Vector3.MoveTowards(start, local, moveSpeed * Time.deltaTime);
+        SetWalkAnimation(transform.localPosition - start);
+        return false;
+    }
+
+    /// <summary>
+    /// 멈춰 서서 대화하는 모습. 걷기 값을 끄고 Idle 트리거를 당긴 뒤, worldX 쪽을 본다.
+    /// 애니메이터에 Idle이 없으면 걷기 값만 끈다(마지막 모습 그대로).
+    /// </summary>
+    public void StandIdle(float worldX)
+    {
+        SetWalkAnimation(Vector3.zero);
+        if (_hasIdle) anim.SetTrigger(IdleHash);
+
+        float dx = worldX - transform.position.x;
+        if (!Mathf.Approximately(dx, 0f)) Face(dx);
+    }
+
+    /// <summary>
+    /// 이 손님이 있는 동안 OPEN/CLOSE 팻말을 숨긴다(보스 손님). 영업을 열면 다른 손님이 섞이기 때문이다.
+    /// 짝으로 RestoreShopSigns를 부른다.
+    /// </summary>
+    protected void HideShopSigns()
+    {
+        DayManager day = DayManager.Instance;
+        if (day == null || day.openButton == null || day.closeButton == null) return;
+
+        _openWasOn = day.openButton.gameObject.activeSelf;
+        _closeWasOn = day.closeButton.gameObject.activeSelf;
+        day.openButton.gameObject.SetActive(false);
+        day.closeButton.gameObject.SetActive(false);
+    }
+
+    /// <summary>HideShopSigns 전 상태로 되돌린다.</summary>
+    protected void RestoreShopSigns()
+    {
+        DayManager day = DayManager.Instance;
+        if (day == null || day.openButton == null || day.closeButton == null) return;
+
+        day.openButton.gameObject.SetActive(_openWasOn);
+        day.closeButton.gameObject.SetActive(_closeWasOn);
     }
 
     // ───────────────────────── 경로 이동 ─────────────────────────
@@ -247,16 +356,21 @@ public abstract class FanBase : MonoBehaviour
 
         if (anim != null)
         {
-            anim.SetBool("isUp", moving && vertical && direction.y > 0f);
-            anim.SetBool("isDown", moving && vertical && direction.y < 0f);
-            anim.SetBool("isWalk", moving && !vertical);
+            anim.SetBool(IsUpHash, moving && vertical && direction.y > 0f);
+            anim.SetBool(IsDownHash, moving && vertical && direction.y < 0f);
+            anim.SetBool(IsWalkHash, moving && !vertical);
         }
 
-        if (moving && !vertical)
-        {
-            Vector3 scale = transform.localScale;
-            scale.x = Mathf.Abs(scale.x) * (direction.x > 0f ? -1f : 1f);
-            transform.localScale = scale;
-        }
+        if (moving && !vertical) Face(direction.x);
+    }
+
+    // 보통 손님 그림은 오른쪽(x > 0)을 볼 때 뒤집는다. 반대로 그려진 그림(Flip Facing)은 왼쪽을 볼 때 뒤집는다
+    private void Face(float x)
+    {
+        bool flip = (x > 0f) != flipFacing;
+
+        Vector3 scale = transform.localScale;
+        scale.x = Mathf.Abs(scale.x) * (flip ? -1f : 1f);
+        transform.localScale = scale;
     }
 }

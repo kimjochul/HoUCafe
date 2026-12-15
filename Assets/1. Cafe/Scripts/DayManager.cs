@@ -9,6 +9,12 @@ using UnityEngine.UI;
 ///   낮 동안 손님이 낸 돈은 "오늘 매출"에만 쌓이고 지갑에는 안 들어간다.
 ///   영업이 끝나면 정산 = 오늘 매출 × 일차 배율 × 별 보너스를 한 번에 지갑에 넣는다(규칙은 아래 Rules 칸).
 ///   영수증: 판매 금액(오늘 매출) / 명성(지금 명성) / 정산금 / 남은 빚
+///
+/// 영업이 끝나면(Close, 시간 다 됨)
+///   1. 영수증이 뜨고 호유는 못 움직인다
+///   2. 위 칸부터 차례로 슬롯머신처럼 숫자가 돌다가 1의 자리부터 하나씩 멈춘다
+///   3. 도는 중에 OK → 숫자가 한 번에 다 나온다 / 다 나온 뒤 OK → 영수증(Adjustment)이 닫히고 호유가 풀린다
+///   4. 그날 이벤트가 있으면 유카리가 와서 대화 → 끝나면 Open 버튼이 나오고 OnDayEnded(초대장 등)
 /// </summary>
 public class DayManager : MonoBehaviour
 {
@@ -33,6 +39,16 @@ public class DayManager : MonoBehaviour
     [Header("UI Reference")] 
     public Sprite[] numbers;
     public GameObject adjustment;
+
+    [Header("영수증 연출")]
+    [Tooltip("영수증 OK 버튼. 숫자가 도는 중에 누르면 한 번에 다 나오고, 다 나온 뒤 누르면 영수증이 닫힌다. OnClick은 비워 둔다.")]
+    public Button adjustmentOkButton;
+
+    [Tooltip("숫자 한 자리가 멈추는 간격(초).")]
+    public float digitStopSeconds = 0.1f;
+
+    private Coroutine _receiptRoutine;   // 숫자가 도는 중
+    private bool _playerLocked;
     
     [Header("Day")]
     public int day;
@@ -69,8 +85,17 @@ public class DayManager : MonoBehaviour
 
     // 날짜 이벤트 대화가 끝나길 기다리는 중. 그동안 Open을 또 눌러도 무시한다
     private bool _waitingDayEvent;
+
+    // 오늘 매출로 받는 중. Open부터 정산 직전까지(영업이 끝난 뒤 마저 먹고 내는 돈도 포함)
+    private bool _takingSales;
     
     public event Action OnDayEnded;
+
+    /// <summary>영업을 열거나(true) 닫을 때(false). 빚 갚기 버튼 등이 본다.</summary>
+    public event Action<bool> OpenChanged;
+
+    private bool _endingStarted;        // 엔딩 대화를 시작했다(다음 날은 없다)
+    private DayDialogManager _dialog;   // 대화 중에는 Close 버튼을 띄우지 않는다
     
     private void Awake()
     {
@@ -82,6 +107,10 @@ public class DayManager : MonoBehaviour
     {
         openButton.onClick.AddListener(Open);
         closeButton.onClick.AddListener(Close);
+        if (adjustmentOkButton != null) adjustmentOkButton.onClick.AddListener(OnAdjustmentOk);
+        else Debug.LogWarning("[DayManager] Adjustment Ok Button이 비어 있어 영수증을 닫을 수 없다.", this);
+
+        _dialog = FindAnyObjectByType<DayDialogManager>();
 
         PlayStartEvent();
     }
@@ -104,8 +133,8 @@ public class DayManager : MonoBehaviour
     // --- 데이터 누적용 메서드 ---
     public void AddIncomeData(int price, int fame)
     {
-        // 정산이 끝난 뒤에 낸 돈(유유코 보스전, 영업 종료 뒤에 마저 먹고 나간 손님)은 오늘 매출에 못 넣으니 그 값 그대로 지갑으로
-        if (!IsOpen)
+        // 영업하지 않을 때 낸 돈(유유코 보스전, Open 전에 테스트 키로 부른 손님)은 정산할 매출이 없으니 그 값 그대로 지갑으로
+        if (!_takingSales)
         {
             SaveManager.Instance.AddMoney(price);
             return;
@@ -139,16 +168,92 @@ public class DayManager : MonoBehaviour
     public void AddLeaveGuestCount() => leaveGuest++;
 
     // --- 하루 종료 시 정산 UI 출력 메서드 ---
+    // 영수증을 띄우고 위 칸부터 숫자를 돌린다. 그동안 호유는 못 움직인다
     public void ShowAdjustmentUI()
     {
         adjustment.SetActive(true);
-        
         debt = SaveManager.Instance.Debt;
-        
-        UpdateNumberUI(totalGetPrice, totalGetPriceImage);               // 판매 금액
-        UpdateNumberUI(SaveManager.Instance.Reputation, getFameImage);   // 명성
-        UpdateNumberUI(LastSettlement, settlementImage);                 // 정산금
-        UpdateNumberUI(debt, debtImage);                                 // 남은 빚
+        LockPlayer(true);
+
+        // 아직 차례가 안 온 칸은 숨겨 둔다
+        foreach ((long _, Image[] cells) in ReceiptRows())
+            if (cells != null)
+                foreach (Image cell in cells) cell.gameObject.SetActive(false);
+
+        if (_receiptRoutine != null) StopCoroutine(_receiptRoutine);
+        _receiptRoutine = StartCoroutine(ReceiptRoutine());
+    }
+
+    // 위에서부터: 판매 금액, 명성, 정산금, 남은 빚
+    private (long value, Image[] cells)[] ReceiptRows() => new (long, Image[])[]
+    {
+        (totalGetPrice, totalGetPriceImage),
+        (SaveManager.Instance.Reputation, getFameImage),
+        (LastSettlement, settlementImage),
+        (debt, debtImage),
+    };
+
+    private IEnumerator ReceiptRoutine()
+    {
+        foreach ((long value, Image[] cells) in ReceiptRows())
+            yield return SpinRow(value, cells);
+        _receiptRoutine = null;
+    }
+
+    // 한 칸: 모든 자리가 무작위로 돌다가 1의 자리부터 하나씩 진짜 숫자에서 멈춘다
+    private IEnumerator SpinRow(long value, Image[] cells)
+    {
+        if (cells == null || cells.Length == 0) yield break;
+
+        UpdateNumberUI(value, cells);   // 보일 자리를 켜고 진짜 숫자를 넣어 둔다
+        Sprite[] final = new Sprite[cells.Length];
+        for (int i = 0; i < cells.Length; i++) final[i] = cells[i].sprite;
+
+        int first = 0;   // 맨 앞 자리(앞쪽 빈 칸은 꺼져 있다)
+        while (first < cells.Length && !cells[first].gameObject.activeSelf) first++;
+
+        float timer = 0f;
+        for (int stop = cells.Length - 1; stop >= first; )
+        {
+            for (int i = first; i <= stop; i++) cells[i].sprite = numbers[UnityEngine.Random.Range(0, 10)];
+            yield return null;
+
+            timer += Time.unscaledDeltaTime;
+            if (timer < digitStopSeconds) continue;
+
+            timer = 0f;
+            cells[stop].sprite = final[stop];
+            stop--;
+        }
+    }
+
+    // 영수증 OK: 도는 중이면 한 번에 다 보여 주고, 다 나왔으면 닫는다
+    private void OnAdjustmentOk()
+    {
+        if (_receiptRoutine != null)
+        {
+            StopCoroutine(_receiptRoutine);
+            _receiptRoutine = null;
+            foreach ((long value, Image[] cells) in ReceiptRows()) UpdateNumberUI(value, cells);
+            return;
+        }
+
+        if (!adjustment.activeSelf) return;
+        adjustment.SetActive(false);
+        LockPlayer(false);
+        AfterReceipt();
+    }
+
+    private void LockPlayer(bool locked)
+    {
+        if (_playerLocked == locked) return;
+
+        Player player = FindAnyObjectByType<Player>();
+        if (player == null) return;
+
+        _playerLocked = locked;
+        if (locked) player.Lock();
+        else player.Unlock();
     }
 
     private void UpdateNumberUI(long value, Image[] uiArray)
@@ -184,33 +289,19 @@ public class DayManager : MonoBehaviour
     }
 
     // --- 영업 시작 ---
-    // 오늘이 이벤트가 있는 날이면 대화를 먼저 하고, 대화가 끝나면 영업을 시작한다.
+    // 날짜 이벤트(유카리)는 영업이 끝날 때 나온다. 여기서는 바로 연다.
     public void Open()
     {
         if (IsOpen || _waitingDayEvent) return;
-
-        int nextDay = day + 1;
-
-        if (DayEventManager.Instance != null && DayEventManager.Instance.HasEvent(nextDay))
-        {
-            _waitingDayEvent = true;
-            openButton.gameObject.SetActive(false);   // 대화 중에 또 누르지 못하게
-
-            DayEventManager.Instance.Play(nextDay, () =>
-            {
-                _waitingDayEvent = false;
-                BeginDay();
-            });
-            return;
-        }
-
         BeginDay();
     }
 
     private void BeginDay()
     {
         IsOpen = true;
+        _takingSales = true;
         day++;
+        OpenChanged?.Invoke(true);
 
         // 영수증 숫자는 그날 것만 센다
         totalGetPrice = getFame = totalGuset = leaveGuest = 0;
@@ -260,6 +351,8 @@ public class DayManager : MonoBehaviour
     {
         IsOpen = false;
         StopAllCoroutines(); 
+        closeButton.gameObject.SetActive(false);
+        OpenChanged?.Invoke(false);
 
         // 멈춘 채로 끝나면 손님이 나가지 못한다. 먼저 푼다
         TimeStop.Release();
@@ -287,14 +380,72 @@ public class DayManager : MonoBehaviour
             }
         }
 
-        GameStats.RecordDayEnd(day);   // 엔딩 기록: 하루 최고 매출, 최다 손님
+        timeBarImage.transform.parent.gameObject.SetActive(false);
 
+        // 영수증을 닫고 이벤트가 끝날 때까지 다음 영업을 못 연다
+        _waitingDayEvent = true;
+        openButton.gameObject.SetActive(false);
+        StartCoroutine(SettleWhenEmpty());
+    }
+
+    // 시간이 다 돼도 가게 안 손님은 마저 먹고 돈을 낸다(아직 못 받은 손님도 서빙할 수 있다).
+    // 손님이 다 나가면 그 돈까지 오늘 매출로 쳐서 정산하고 영수증을 띄운다
+    private IEnumerator SettleWhenEmpty()
+    {
+        if (FanManager.Instance != null)
+            yield return new WaitUntil(() => FanManager.Instance.GuestsInside == 0);
+
+        _takingSales = false;
+        GameStats.RecordDayEnd(day);   // 엔딩 기록: 하루 최고 매출, 최다 손님
         Settle();
         ShowAdjustmentUI();
-        
-        timeBarImage.transform.parent.gameObject.SetActive(false);
+    }
+
+    // 영수증을 닫은 뒤: 오늘이 이벤트가 있는 날이면 유카리가 와서 대화하고, 끝나면 다음 날 준비
+    private void AfterReceipt()
+    {
+        if (DayEventManager.Instance != null && DayEventManager.Instance.HasEvent(day))
+            DayEventManager.Instance.Play(day, FinishDay);
+        else
+            FinishDay();
+    }
+
+    // 다음 날 영업 버튼을 보이고 하루가 끝났다고 알린다(초대장 등)
+    private void FinishDay()
+    {
+        _waitingDayEvent = false;
+        if (TryStartEnding()) return;   // 빚을 다 갚았고 마지막 날짜 이벤트가 지났으면 엔딩
+
         openButton.gameObject.SetActive(true);
-        
         OnDayEnded?.Invoke();
+    }
+
+    /// <summary>
+    /// 엔딩 대화를 시작할 수 있으면 시작한다. 조건: 영업 중이 아님, 다른 대화/정산 중이 아님, 빚 0,
+    /// 오늘이 마지막 날짜 이벤트 날보다 뒤(마지막 대화를 한 다음 날부터), Talks에 엔딩 대화가 있음.
+    /// 하루가 끝날 때(영수증·유카리 대화 뒤)와 빚을 다 갚았을 때 부른다. 시작했으면 true.
+    /// </summary>
+    public bool TryStartEnding()
+    {
+        DayEventManager events = DayEventManager.Instance;
+        if (_endingStarted || IsOpen || _waitingDayEvent || events == null || events.IsPlaying) return false;
+        if (SaveManager.Instance == null || SaveManager.Instance.Debt > 0) return false;
+        if (day <= events.LastEventDay || !events.HasEnding) return false;
+
+        _endingStarted = true;
+        _waitingDayEvent = true;   // 엔딩 뒤로는 영업을 못 연다
+        openButton.gameObject.SetActive(false);
+        closeButton.gameObject.SetActive(false);
+        events.PlayEnding(null);
+        return true;
+    }
+
+    /// <summary>
+    /// Close 버튼 마우스 올리기/내리기(EventTrigger)에서 부른다. 영업 중이고 대화 중이 아닐 때만 보인다.
+    /// </summary>
+    public void ShowCloseButton(bool show)
+    {
+        bool talking = _dialog != null && _dialog.IsTalking;
+        closeButton.gameObject.SetActive(show && IsOpen && !talking);
     }
 }

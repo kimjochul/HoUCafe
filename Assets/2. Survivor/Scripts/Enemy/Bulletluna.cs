@@ -182,8 +182,9 @@ public class BulletLuna : Bullet
     }
 
     // 풀로 돌아가거나 파괴되면 목록에서 빠진다
-    private void OnDisable()
+    protected override void OnDisable()
     {
+        base.OnDisable();
         ManagedBullets.Remove(this);
 
         // 다음에 꺼내 쓸 때 전 생의 모드가 남아 있으면 안 된다

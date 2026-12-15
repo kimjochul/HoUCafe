@@ -20,14 +20,16 @@ public class RichFan : FanBase
             slotMachine = FindFirstObjectByType<SlotMachine>();
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
     protected override void Update()
     {
         base.Update();
 
-        // 테스트용: T키 누르면 티켓 UI 열기
-        if (Keyboard.current.tKey.wasPressedThisFrame)
+        // 테스트용: T키 누르면 티켓 UI 열기. 에디터와 Development Build에서만 들어간다
+        if (Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame)
             OpenTicket();
     }
+#endif
 
     public override void SetupGuest(Chair seat)
     {

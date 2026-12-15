@@ -17,6 +17,8 @@ public enum DaySpeaker
     Yukari = 1,
     Hou = 2,
     Yuyuko = 3,
+    Youmu = 4,
+    Kogasa = 5,
 }
 
 /// <summary>캐릭터와 그림, 서는 자리의 짝. DayDialogManager 인스펙터에서 한 번만 정한다.</summary>
@@ -63,9 +65,10 @@ public struct DayChoice
 ///   ContinueDialog()        : On Next에 넣은 함수가 끝났다고 알린다.
 ///   ShowChoice(번호)        : On Next에 넣는다. Choices 목록의 그 번호 선택지를 띄우고, 고르면 다음 줄로.
 ///   IsTalking               : 대화 중인지.
+///   HidePortrait(캐릭터)    : 그 캐릭터가 서 있는 쪽 그림을 끈다(퇴장). 다시 말하면 다시 나타난다.
 /// 진행(넘기기, 끝내기)은 DialogSystem이 맡는다. 넘기는 키는 인스펙터의 Dialog 칸에서 고른다.
 /// </summary>
-public class DayDialogManager : MonoBehaviour, IDialogView<DayLine>, IDialogEvents<DayLine>
+public class DayDialogManager : MonoBehaviour, IDialogView<DayLine>, IDialogEvents<DayLine>, IDialogSkip<DayLine>
 {
     [Header("진행")]
     [SerializeField] private DialogSystem dialog = new DialogSystem(DialogSystem.Keys.LeftClick | DialogSystem.Keys.Space, 0.1f);
@@ -187,10 +190,32 @@ public class DayDialogManager : MonoBehaviour, IDialogView<DayLine>, IDialogEven
         }
     }
 
+    private bool _portraitsHidden;   // 이번 On Next 동안 양쪽 그림을 숨겼는지
+
+    /// <summary>
+    /// 지금 On Next를 기다리는 동안 양쪽 그림을 다 숨긴다(퇴장 연출처럼 화면에 아무것도 없어야 할 때).
+    /// 다음 대사로 넘어가면 그림이 있는 쪽은 다시 보인다.
+    /// </summary>
+    public void HidePortraitsDuringEvent()
+    {
+        _portraitsHidden = true;
+        if (leftImage != null) leftImage.gameObject.SetActive(false);
+        if (rightImage != null) rightImage.gameObject.SetActive(false);
+    }
+
+    /// <summary>그 캐릭터가 서 있는 쪽(왼쪽/오른쪽) 그림을 끈다. 대화 중에 퇴장할 때. 그 캐릭터가 다시 말하면 다시 나타난다.</summary>
+    public void HidePortrait(DaySpeaker speaker)
+    {
+        if (TryGetPortrait(speaker, out DayPortrait portrait))
+            SetSprite(portrait.left ? leftImage : rightImage, null);
+    }
+
     // ───────────────────────── 화면 (IDialogView) ─────────────────────────
 
     void IDialogView<DayLine>.Open(IReadOnlyList<DayLine> lines)
     {
+        if (AudioManager.instance != null) AudioManager.instance.MuteForTalk(true);   // 대화 중엔 카페 음악을 멈춘다
+
         if (talkUIObject != null)
         {
             talkUIObject.SetActive(true);
@@ -203,9 +228,29 @@ public class DayDialogManager : MonoBehaviour, IDialogView<DayLine>, IDialogEven
         SetSprite(rightImage, null);
     }
 
+    /// <summary>
+    /// 대사 속 {이름} 자리에 넣을 말. 대화 도중 함수가 채운다(예: EventReward.CheckRecipes가 {recipe}).
+    /// </summary>
+    public static readonly Dictionary<string, string> Vars = new Dictionary<string, string>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetVars() => Vars.Clear();
+
+    private static string Fill(string text)
+    {
+        if (string.IsNullOrEmpty(text) || text.IndexOf('{') < 0) return text;
+        foreach (KeyValuePair<string, string> pair in Vars)
+            text = text.Replace("{" + pair.Key + "}", pair.Value);
+        return text;
+    }
+
+    // {이름}만 적힌 줄이 빈 말로 채워지면 건너뛴다(예: 레시피를 안 열었을 때의 {recipeComplain})
+    bool IDialogSkip<DayLine>.Skip(DayLine line, int index) =>
+        !string.IsNullOrEmpty(line.text) && line.text.IndexOf('{') >= 0 && string.IsNullOrWhiteSpace(Fill(line.text));
+
     void IDialogView<DayLine>.Show(DayLine line, int index)
     {
-        if (talkUI != null) talkUI.text = line.text;
+        if (talkUI != null) talkUI.text = Fill(line.text);
 
         if (line.speaker == DaySpeaker.Narration)
         {
@@ -236,12 +281,14 @@ public class DayDialogManager : MonoBehaviour, IDialogView<DayLine>, IDialogEven
         if (talkUI != null) talkUI.text = "";
         if (talkUIObject != null) talkUIObject.SetActive(false);
         if (dialogCanvas != null) dialogCanvas.SetActive(false);
+
+        if (AudioManager.instance != null) AudioManager.instance.MuteForTalk(false);
     }
 
     // ───────────────────────── 줄 사이 이벤트 (On Next) ─────────────────────────
 
     IEnumerator IDialogEvents<DayLine>.AfterLine(DayLine line, int index) =>
-        line.onNext != null && line.onNext.GetPersistentEventCount() > 0 ? Hold(line.onNext) : null;
+        DialogSystem.HasCalls(line.onNext) ? Hold(line.onNext) : null;
 
     private IEnumerator Hold(UnityEvent onNext)
     {
@@ -260,9 +307,28 @@ public class DayDialogManager : MonoBehaviour, IDialogView<DayLine>, IDialogEven
             _holding = false;
         }
 
-        while (_holding) yield return null;
+        // 함수가 ContinueDialog를 안 부르면 대화가 멈춘 채로 남는다. 10초 넘게 기다리면 어느 함수인지 알린다
+        float warnAt = Time.unscaledTime + 10f;
+        while (_holding)
+        {
+            if (warnAt > 0f && Time.unscaledTime >= warnAt)
+            {
+                Debug.LogWarning($"[{GetType().Name}] On Next({DialogSystem.DescribeCalls(onNext)})가 10초째 ContinueDialog를 안 불러 대화가 멈춰 있다. " +
+                                 "그 줄 On Next에 다음 줄로 넘겨 주는 함수만 넣었는지 확인할 것.", this);
+                warnAt = 0f;
+            }
+            yield return null;
+        }
 
         if (hide && dialog.IsPlaying) talkUIObject.SetActive(true);
+
+        // 숨겼던 그림 되살리기(HidePortrait로 지운 쪽은 그림이 없어서 그대로 꺼져 있다)
+        if (_portraitsHidden)
+        {
+            _portraitsHidden = false;
+            if (leftImage != null) leftImage.gameObject.SetActive(leftImage.sprite != null);
+            if (rightImage != null) rightImage.gameObject.SetActive(rightImage.sprite != null);
+        }
     }
 
     // ───────────────────────── 선택지 ─────────────────────────

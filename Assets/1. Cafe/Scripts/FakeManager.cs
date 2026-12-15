@@ -12,6 +12,19 @@ public class FakeManager : MonoBehaviour
     [Header("가짜 오픈 끝나고")] 
     public GameObject startTalk;
 
+    [Header("대사 도중 유카리 등장")]
+    [Tooltip("유카리가 다 걸어오면 ContinueDialog로 대화를 다시 잇는다.")]
+    public CafeDialogManager dialogManager;
+    [Tooltip("YukariVisitor가 붙은 유카리 프리팹. 비우면 바로 대화가 뜬다.")]
+    public YukariVisitor yukariPrefab;
+    [Tooltip("첫 점(문 밖)에서 나타나 차례로 걷고, 끝나면 호유에게 곧장 다가간다.")]
+    public Transform[] yukariPath;
+    public Transform player;
+    [Tooltip("유카리 크기. 카페와 같은 크기로 보이게 맞춘 값.")]
+    public float yukariScale = 12.5f;
+    [Tooltip("호유와 이만큼 가까워지면 멈추고 대화창이 다시 뜬다.")]
+    public float talkDistance = 5f;
+
     // ★ 추가: 코루틴을 강제로 끝내기 위한 플래그
     private bool skipFake = false; 
 
@@ -90,6 +103,50 @@ public class FakeManager : MonoBehaviour
         // 슬라이더가 다 차면 오브젝트 활성화
         timerSlide.gameObject.transform.parent.gameObject.SetActive(false);
         startTalk.SetActive(true);
+    }
+
+    /// <summary>
+    /// 대사 줄의 On Next("이 나이에 파산 신청을…")에 연결한다.
+    /// 대화창이 꺼진 동안(Hide Talk During Event) 유카리가 걸어오고, 다 오면 대화창이 다시 켜지며 다음 줄로.
+    /// </summary>
+    public void YukariEnter() => StartCoroutine(YukariEnterRoutine());
+
+    IEnumerator YukariEnterRoutine()
+    {
+        yield return YukariArrives();
+        if (dialogManager != null) dialogManager.ContinueDialog();
+    }
+
+    // 유카리가 문으로 들어와 호유 앞까지 걸어온다. 그동안 호유는 못 움직인다
+    IEnumerator YukariArrives()
+    {
+        if (yukariPrefab == null || yukariPath == null || yukariPath.Length == 0) yield break;
+
+        SetPlayerFree(false);
+
+        YukariVisitor yukari = Instantiate(yukariPrefab, yukariPath[0].position, Quaternion.identity);
+        yukari.transform.localScale = Vector3.one * yukariScale;
+
+        for (int i = 1; i < yukariPath.Length; i++)
+            yield return yukari.WalkLocal(yukariPath[i].position);   // 부모가 없으면 월드 좌표
+        if (player != null) yield return yukari.Approach(player, talkDistance);
+
+        SetPlayerFree(true);
+    }
+
+    // 튜토리얼 호유는 Move로 걷는다. 끄면서 미끄러짐과 걷기 모션도 멈춘다
+    void SetPlayerFree(bool free)
+    {
+        if (player == null) return;
+
+        Move move = player.GetComponent<Move>();
+        if (move != null) move.enabled = free;
+        if (free) return;
+
+        Rigidbody2D body = player.GetComponent<Rigidbody2D>();
+        if (body != null) body.linearVelocity = Vector2.zero;
+        Animator animator = player.GetComponentInChildren<Animator>();
+        if (animator != null) animator.SetBool("Move", false);
     }
 
     public void CloseButton()

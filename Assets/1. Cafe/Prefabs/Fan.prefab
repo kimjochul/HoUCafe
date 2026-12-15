@@ -162,14 +162,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NormalFan
   anim: {fileID: 0}
-  moveSpeed: 10
-  orderTime: 10000
+  moveSpeed: 1
+  flipFacing: 0
+  seatOffset: {x: 0, y: 0}
+  eqOffset: {x: 0, y: 0}
+  dotsOffset: {x: 0, y: 0}
+  gaugeOffset: {x: 0, y: 0}
+  gaugeAngle: 0
+  uiRaise: 0
+  orderTime: 15
   waitOrderTime: 0
-  dishTime: 10000
+  dishTime: 60
   waitDishTime: 0
-  cheerTime: 10000
+  cheerTime: 10
   waitCheerTime: 0
-  eatTime: 10000
+  eatTime: 5
   waitEatTime: 0
   assignedChair: {fileID: 0}
   chairObject: {fileID: 0}

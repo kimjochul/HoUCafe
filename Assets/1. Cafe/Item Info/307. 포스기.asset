@@ -15,7 +15,7 @@ MonoBehaviour:
   id: 307
   itemName: "\uD3EC\uC2A4\uAE30"
   itemSprite: {fileID: -576162501, guid: 7ca92d571300c684f936316fabc8089a, type: 3}
-  itemPrice: 7777
+  itemPrice: 5000
   stackable: 0
   stackAmount: 0
   prefab: {fileID: 5484348686951815310, guid: d923da16434136b40ba571d8962951e5, type: 3}

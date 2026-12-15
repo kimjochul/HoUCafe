@@ -68,7 +68,6 @@ public class YoumuStatus : MonoBehaviour
     /// <summary>고정 수치만큼 깎습니다.</summary>
     public void TakeDamage(int amount) => currentHealth -= amount;
 
-    /// <summary>최대 체력 대비 퍼센트만큼 깎습니다.</summary>
-    public void TakeDamagePercent(int percent)
-        => currentHealth -= Mathf.RoundToInt(maxHealth * percent / 100f);
+    /// <summary>체력이 최대 체력의 percent% 이하인지.</summary>
+    public bool IsAtOrBelow(int percent) => currentHealth <= maxHealth * percent / 100f;
 }

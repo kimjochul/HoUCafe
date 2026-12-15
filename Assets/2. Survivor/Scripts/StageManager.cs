@@ -45,6 +45,9 @@ public class StageManager : MonoBehaviour
 
     private int _running = -1;
 
+    // 별똥별의 처음 자리. 맵(PlayArea)이 옮겨 가면 그만큼 밀어서 켠다
+    private Vector3[] _starLineStarts;
+
     /// <summary>스테이지 수.</summary>
     public int StageCount => stages.Length;
 
@@ -99,6 +102,16 @@ public class StageManager : MonoBehaviour
             Debug.LogError("[StageManager] starLines에 빈 칸이 있다.", this);
             yield break;
         }
+
+        if (_starLineStarts == null)
+        {
+            _starLineStarts = new Vector3[starLines.Length];
+            for (int i = 0; i < starLines.Length; i++) _starLineStarts[i] = starLines[i].transform.position;
+        }
+
+        // 보스전이 끝날 때마다 맵이 플레이어 자리로 옮겨 간다. 별똥별도 같이 옮긴다
+        Vector3 shift = PlayArea.Instance != null ? (Vector3)PlayArea.Instance.Shift : Vector3.zero;
+        for (int i = 0; i < starLines.Length; i++) starLines[i].transform.position = _starLineStarts[i] + shift;
 
         while (true)
         {

@@ -134,9 +134,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HomingBullet
   speed: 10
-  lifetime: 1
+  lifetime: 2
   turnSpeed: 360
-  searchRadius: 4
+  searchRadius: 10
   retargetInterval: 0.15
 --- !u!61 &5464667152564940761
 BoxCollider2D:

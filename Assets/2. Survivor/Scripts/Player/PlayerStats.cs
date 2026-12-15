@@ -65,4 +65,15 @@ public class PlayerStats : MonoBehaviour
     public void AddHomingDamage(float amount) => homingDamage = Mathf.Max(0f, homingDamage + amount);
 
     public void AddHomingCount(float amount) => homingCount = Mathf.Max(1f, homingCount + amount);
+
+    /// <summary>
+    /// 음양옥이 발수보다 적으면 음양옥을, 아니면 발수를 하나 올린다.
+    /// 0개·1발에서 시작하면 1개·1발 → 1개·2발 → 2개·2발 → 2개·3발 … 순서로 번갈아 오른다.
+    /// 상태만 보고 고르므로 따로 횟수를 세지 않는다.
+    /// </summary>
+    public void AddOrbOrShot()
+    {
+        if (orbCount < HomingShotCount) AddOrbs(1);
+        else AddHomingCount(1f);
+    }
 }

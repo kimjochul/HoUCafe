@@ -30,6 +30,19 @@ public class SansPlayer : MonoBehaviour
     [Tooltip("떨어질 때 중력을 몇 배로 강하게 할지.\n1 = 올라갈 때와 동일, 2~2.5 = 묵직하게 떨어짐. 상승 높이에는 영향을 주지 않습니다.")]
     public float fallMultiplier = 2.5f;
 
+    [Header("이스터에그: 박스 밖으로 떨어짐")]
+    [Tooltip("이 높이(y)보다 아래로 떨어지면 플레이어를 끈다.\n발판이 벽에 붙을 때 끼어들면 박스 밖으로 밀려나는데, 일부러 남겨 둔 이스터에그다.")]
+    public float fallOutY = -10f;
+
+    [Tooltip("처음 떨어졌다 돌아올 때 한 번만, 요우무에게 주는 피해가 이만큼 곱해진다(행동 배율과 같이 쌓인다).")]
+    [Min(1f)] public float fallOutAttackBonus = 2f;
+
+    // 보너스는 전투당 한 번만
+    private bool fallOutBonusGiven;
+
+    /// <summary>이번 패턴에서 박스 밖으로 떨어졌는지. 다음 플레이어 턴에 BattleManager가 확인하고 되돌린다.</summary>
+    public bool FellOut { get; private set; }
+
     [Header("보조 (조작감)")]
     [Tooltip("발판에서 떨어진 직후에도 점프를 허용하는 유예 시간(초).\n낭떠러지 끝에서 점프가 씹히는 현상을 막아줍니다. 보통 0.1 전후.")]
     public float coyoteTime = 0.1f;
@@ -161,13 +174,20 @@ public class SansPlayer : MonoBehaviour
         }
     }
 
+    /// <summary>게이지·배율과 상관없이 정해진 피해를 준다(즉살 루트).</summary>
+    public int AttackFixed(int damage)
+    {
+        if (YoumuStatus.instance != null) YoumuStatus.instance.TakeDamage(damage);
+        return damage;
+    }
+
     /// <summary>
-    /// 보스를 공격한다. 추가 공격력은 여기서 전부 소모된다.
+    /// 보스를 공격한다. meterDamage는 공격 게이지에서 나온 피해, 여기에 행동 배율을 곱한다.
     /// 반환값은 실제로 들어간 피해량.
     /// </summary>
-    public int Attack()
+    public int Attack(int meterDamage)
     {
-        int damage = status.ConsumeAttack();
+        int damage = status.ScaleAttack(meterDamage);
 
         YoumuStatus boss = YoumuStatus.instance;
         if (boss != null) boss.TakeDamage(damage);
@@ -246,6 +266,14 @@ public class SansPlayer : MonoBehaviour
             return;
         }
 
+        // 이스터에그: 박스 밖으로 떨어졌으면 그대로 끈다 (패턴이 끝나면 어차피 꺼지고, 보스 턴에 다시 켜진다)
+        if (transform.position.y < fallOutY)
+        {
+            FellOut = true;
+            gameObject.SetActive(false);
+            return;
+        }
+
         if (freeMove)
         {
             Vector2 dir = new Vector2(moveInput, moveInputVertical);
@@ -302,6 +330,19 @@ public class SansPlayer : MonoBehaviour
     /// <summary>
     /// 현재 물리 중력(Physics2D.gravity) 방향에 따라 플레이어의 위쪽 방향(transform.up)을 맞춥니다.
     /// </summary>
+    /// <summary>
+    /// 떨어졌던 플레이어를 박스 가운데(원점)로 되돌리고, 처음 한 번만 보상으로 공격 배율을 Fall Out Attack Bonus배 한다.
+    /// 꺼진 상태에서 부르고, 다음에 켜질 때 그 자리에서 시작한다.
+    /// </summary>
+    public void ReturnFromFall()
+    {
+        FellOut = false;
+        transform.position = Vector3.zero;
+        if (fallOutBonusGiven) return;
+        fallOutBonusGiven = true;
+        status.MultiplyAttack(fallOutAttackBonus);
+    }
+
     private void UpdateRotationByGravity()
     {
         Vector2 gravityDir = Physics2D.gravity.normalized;

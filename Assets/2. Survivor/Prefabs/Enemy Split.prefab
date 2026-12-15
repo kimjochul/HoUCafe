@@ -169,7 +169,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemySplit
   maxHealth: 10
   moveSpeed: 2
-  expGemPrefab: {fileID: 6071812010105690718, guid: 18fb8aa73a1676246ba88b49c1ad5c4f, type: 3}
+  expGemPrefab: {fileID: 6071812010105690718, guid: b4fb7b4954e78a04686fc54d7aae61d8, type: 3}
   dropExpCount: 1
   dropScatter: 0.4
   despawnOnDeath: 1

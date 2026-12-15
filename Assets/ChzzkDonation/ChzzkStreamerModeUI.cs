@@ -3,15 +3,18 @@ using System.Net.Sockets;
 using System.Threading;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 /// <summary>
-/// 스트리머 모드 화면. 방송인이 누르는 버튼은 둘뿐이다.
+/// 스트리머 모드 화면.
 ///
-///   [스트리머 모드] → 패널이 열리고 브라우저에 치지직 로그인이 뜬다
+///   카페에 처음 들어오면 "치지직과 연결할까요?"를 묻는다(그동안 게임은 멈춘다)
+///   [연결]          → 상태 패널이 열리고 브라우저에 치지직 로그인이 뜬다
 ///                     → 로그인·동의를 마치면 저절로 연동돼 "채팅 수신 대기 중"이 된다
-///                     실패했거나 다음 날 다시 쓸 때도 이 버튼만 다시 누른다
+///                     그 뒤로 F2가 상태 패널을 열고 닫는다. 실패했으면 F2로 다시 연결한다
+///   [안 함]         → 그냥 넘어간다. F2도 아무 일도 하지 않는다
 ///   [연동 해제]     → 채팅 수신을 끈다. 로그인 대기 중이면 그것도 멈춘다
 ///   [닫기]          → 패널만 닫는다. 연동은 그대로 둔다
 ///
@@ -30,8 +33,14 @@ public class ChzzkStreamerModeUI : MonoBehaviour
     [Tooltip("브라우저에서 로그인을 기다리는 최대 시간(초).")]
     [SerializeField] private float loginTimeoutSeconds = 300f;
 
+    [Header("처음 묻기")]
+    [Tooltip("카페에 처음 들어오면 띄우는 \"치지직과 연결할까요?\" 패널. 꺼 둔다.")]
+    [SerializeField] private GameObject askPanel;
+    [SerializeField] private Button askYesButton;
+    [SerializeField] private Button askNoButton;
+
     [Header("버튼")]
-    [Tooltip("게임 화면의 [스트리머 모드] 버튼. 누르면 패널을 열고 로그인→연동을 시작한다.")]
+    [Tooltip("예전 [스트리머 모드] 버튼. 지금은 F2가 대신한다. 비워 둬도 된다.")]
     [SerializeField] private Button openButton;
 
     [Tooltip("패널 안의 [연동 해제] 버튼.")]
@@ -55,6 +64,9 @@ public class ChzzkStreamerModeUI : MonoBehaviour
     [SerializeField] private int maxMessageLength = 60;
 
     private CancellationTokenSource _login;   // 진행 중인 로그인. 없으면 null
+    private bool _streamerMode;               // [연결]을 골랐다. 그 뒤로 F2가 상태 패널을 연다
+    private InputAction _statusKey;           // F2
+    private float _scaleBeforeAsk = 1f;
 
     private bool LoggingIn => _login != null;
     private bool Running => client != null && client.IsRunning;
@@ -69,8 +81,45 @@ public class ChzzkStreamerModeUI : MonoBehaviour
         if (openButton != null) openButton.onClick.AddListener(OnStreamerModeClicked);
         if (disconnectButton != null) disconnectButton.onClick.AddListener(OnDisconnectClicked);
         if (closeButton != null) closeButton.onClick.AddListener(ClosePanel);
+        if (askYesButton != null) askYesButton.onClick.AddListener(() => Answer(true));
+        if (askNoButton != null) askNoButton.onClick.AddListener(() => Answer(false));
 
         if (panel != null) panel.SetActive(false);
+        if (askPanel != null) askPanel.SetActive(false);
+
+        _statusKey = new InputAction("ChzzkStatus", InputActionType.Button, "<Keyboard>/f2");
+        _statusKey.performed += _ => { if (_streamerMode) OnStreamerModeClicked(); };
+    }
+
+    // 카페 씬은 한 번만 열린다(보스 씬은 위에 겹쳐 열려서 여기 Start가 다시 돌지 않는다)
+    private void Start()
+    {
+        if (Running) _streamerMode = true;   // 앞에서 이미 연결해 둔 채로 들어왔다
+        else Ask();
+    }
+
+    private void OnDestroy() => _statusKey?.Dispose();
+
+    // ───────────────────────── 처음 묻기 ─────────────────────────
+
+    private void Ask()
+    {
+        if (askPanel == null) return;
+
+        askPanel.SetActive(true);
+        _scaleBeforeAsk = Time.timeScale;
+        Time.timeScale = 0f;   // 고르는 동안 하루가 흐르지 않게
+    }
+
+    private void Answer(bool connect)
+    {
+        askPanel.SetActive(false);
+        Time.timeScale = _scaleBeforeAsk;
+
+        if (!connect) return;
+
+        _streamerMode = true;
+        OnStreamerModeClicked();
     }
 
     private void OnEnable()
@@ -89,10 +138,12 @@ public class ChzzkStreamerModeUI : MonoBehaviour
         client.Warning += HandleWarning;
 
         HandleStateChanged(client.State, client.LastMessage);
+        _statusKey?.Enable();
     }
 
     private void OnDisable()
     {
+        _statusKey?.Disable();
         CancelLogin();
 
         if (client == null) return;
@@ -176,7 +227,7 @@ public class ChzzkStreamerModeUI : MonoBehaviour
         catch (Exception e)
         {
             if (!login.IsCancellationRequested && this != null)
-                SetStatus("로그인 실패\n" + Describe(e) + "\n[스트리머 모드]를 다시 눌러 주세요.");
+                SetStatus("로그인 실패\n" + Describe(e) + "\nF2를 눌러 다시 연결해 주세요.");
         }
         finally
         {
@@ -224,7 +275,7 @@ public class ChzzkStreamerModeUI : MonoBehaviour
 
         // 끝났으면 다시 하는 방법을 알려 준다
         if (state == ChzzkConnectionState.Failed && !Running)
-            text += "\n[스트리머 모드]를 다시 눌러 주세요.";
+            text += "\nF2를 눌러 다시 연결해 주세요.";
 
         SetStatus(text);
     }

@@ -13,29 +13,8 @@ MonoBehaviour:
   m_Name: "24. \uBC14\uB2D0\uB77C \uC544\uC774\uC2A4\uD06C\uB9BC\uD329"
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   id: 24
+  itemName: "\uC544\uC774\uC2A4\uD06C\uB9BC\uD329"
   itemSprite: {fileID: 9026799129205427952, guid: 3d12e10f167fad84bbfdfbb2ee346c10, type: 3}
-  itemName: "\uBC14\uB2D0\uB77C \uC544\uC774\uC2A4\uD06C\uB9BC\uD329"
-  itemPrice: 10000
+  itemPrice: 5000
   stackable: 1
   stackAmount: 10
-  canSeperate: 0
-  remainItem: {fileID: 0}
-  trashItem: {fileID: 0}
-  canTrim: 0
-  trimItem: {fileID: 0}
-  canBake: 0
-  bakeItem: {fileID: 0}
-  hasBeforeSprite: 0
-  beforeSprite: {fileID: 0}
-  bringItem: {fileID: 0}
-  canLift: 0
-  liftItem: {fileID: 0}
-  baseItem: {fileID: 0}
-  canCoffeeMachine: 0
-  afterItem: {fileID: 0}
-  isFinished: 0
-  finishItem: {fileID: 0}
-  isAfterEat: 0
-  afterEatItem: {fileID: 0}
-  isEquipment: 0
-  equipmentItem: {fileID: 0}

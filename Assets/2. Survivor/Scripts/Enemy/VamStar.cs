@@ -116,8 +116,9 @@ public class VamStar : MonoBehaviour
     private void Move()
     {
         float moveSpeed = 3.5f;     // 초당 이동 거리. 플레이어 5보다 느려 따라잡을 수는 있다
-        float keepDistance = 11f;   // 이만큼 떨어져 있으려 한다
-        float bound = 17f;          // 돌아다닐 수 있는 한계. 맵 벽이 여기다
+        float keepDistance = 11f;   // 이만큼 떨어져 있으려 한다. 경기장이 좁으면 거기에 맞춰 줄인다
+        if (BossArena.Active) keepDistance = Mathf.Min(keepDistance, BossArena.HalfSize.y * 0.9f);
+        float bound = MapBound;     // 경기장이 없을 때 돌아다닐 수 있는 한계. 경기장이 있으면 Clamp가 경기장 안으로 자른다
         float turnBias = 1.2f;      // 도는 힘. 멀어지는 힘보다 크게 둬야 거리가 맞아도 계속 움직인다
 
         Vector2 here = transform.position;
@@ -134,8 +135,7 @@ public class VamStar : MonoBehaviour
         float step = moveSpeed * Time.deltaTime;
         Vector2 next = here + (outward * radial + side * turnBias).normalized * step;
 
-        next.x = Mathf.Clamp(next.x, -bound, bound);
-        next.y = Mathf.Clamp(next.y, -bound, bound);
+        next = BossArena.Clamp(next, new Vector2(-bound, -bound), new Vector2(bound, bound));
 
         // 실제로 간 거리가 가려던 거리의 30%도 안 되면 벽에 눌린 것이다
         if ((next - here).sqrMagnitude < step * step * 0.09f) _spin = -_spin;
@@ -277,9 +277,9 @@ public class VamStar : MonoBehaviour
     private IEnumerator Pattern_1()
     {
         float headSpeed = 11f;
-        float headLife = 3f;            // 속도 x 이 값이 33칸. 맵을 가로지른다
+        float headLife = 3f;            // 속도 x 이 값이 33칸. 경기장(가로 약 27칸)을 가로지른다
         int heads = 3;                  // 한 묶음에 쏘는 핵 수
-        float headInterval = 0.7f;
+        float headInterval = 1.4f;
         float restTime = 1.6f;
 
         while (true)
@@ -310,7 +310,7 @@ public class VamStar : MonoBehaviour
     /// </summary>
     private IEnumerator CometTail(BulletStar head)
     {
-        float interval = 0.12f;
+        float interval = 0.24f;         // 잔해를 뿜는 간격. 좁으면 벽이 너무 촘촘해진다
         float minSpeed = 2.2f;
         float maxSpeed = 3.4f;          // 벽이 자라는 속도. 플레이어 속도 5보다 느리게
         float life = 4f;                // 속도 x 이 값이 한쪽으로 자라는 길이(약 11칸)
@@ -337,7 +337,7 @@ public class VamStar : MonoBehaviour
     // ───────────────────────── 2. 궤도 위성 ─────────────────────────
 
     /// <summary>
-    /// 위성이 보스를 돌다가 터져 조각을 사방으로 뿌리고,
+    /// 보스에서 위성이 날아 나와 보스를 돌다가 터져 조각을 사방으로 뿌리고,
     /// 조각들은 퍼져 있다가 제가 나온 자리로 되돌아와 다시 위성이 된다.
     ///
     /// 나갈 때와 들어올 때 안전한 방향이 정반대라, 한 자리에 눌러앉을 수가 없다.
@@ -347,6 +347,7 @@ public class VamStar : MonoBehaviour
     {
         int satellites = 4;
         float radius = 6f;
+        float flyTime = 0.8f;           // 보스에서 나와 제 궤도에 닿기까지
         float degreesPerSecond = 60f;   // 반지름 6에서 초당 6.3칸. 플레이어보다 조금 빠르다
         float orbitTime = 1.6f;         // 돌다가 터지기까지
         int shardCount = 8;             // 위성 하나가 터져 나오는 조각 수
@@ -364,7 +365,11 @@ public class VamStar : MonoBehaviour
         {
             Vector2 center = transform.position;
 
-            List<BulletStar> ring = RingAt(center, satellites, radius, angle, satelliteBullet);
+            List<Tracked> flying = FlyOut(center, RingPoints(center, satellites, radius, angle),
+                                          flyTime, satelliteBullet);
+            yield return new WaitForSeconds(flyTime);
+
+            List<BulletStar> ring = Land(flying);
 
             foreach (BulletStar satellite in ring)
                 if (BossAim.IsAlive(satellite)) satellite.Orbit(transform, center, degreesPerSecond);
@@ -409,7 +414,7 @@ public class VamStar : MonoBehaviour
 
             yield return new WaitForSeconds(gatherTime);
 
-            // 다음 주기가 그 자리에서 다시 위성을 세운다
+            // 다음 주기는 보스에서 위성을 다시 내보낸다
             yield return new WaitForSeconds(restTime);
         }
     }
@@ -417,7 +422,7 @@ public class VamStar : MonoBehaviour
     // ───────────────────────── 3. 사인파 행진 ─────────────────────────
 
     /// <summary>
-    /// 맵 왼쪽 밖에서 줄 맞춰 들어와 사인 곡선을 그리며 오른쪽으로 지나간다.
+    /// 경기장 왼쪽 벽 바로 밖에서 줄 맞춰 들어와 사인 곡선을 그리며 오른쪽으로 지나간다.
     /// 한 칸 간격마다 한 발씩 끊임없이 내보내므로 줄이 중간에 끊기지 않는다.
     ///
     /// 위아래 전체 높이를 줄들이 무작위로 나눠 갖는다. 그 몫이 곧 그 줄의 띠다.
@@ -426,11 +431,16 @@ public class VamStar : MonoBehaviour
     /// 띠가 빈틈없이 맞물려 있어 어느 쪽도 통째로 널널해지지 않는다.
     ///
     /// 몫은 주기마다 새로 나눈다. 어디가 험해질지가 계속 바뀐다.
+    ///
+    /// 덮는 높이와 줄 수는 경기장 크기에서 나온다. 한 줄이 맡는 높이(bandPerLine)만 고정이라
+    /// 경기장 크기를 바꿔도 촘촘함은 그대로다.
     /// </summary>
     private IEnumerator Pattern_3()
     {
-        int lines = 10;                 // 줄 수
-        float reach = 20f;              // 위아래로 이만큼까지 덮는다
+        Vector2 half = FieldHalf;
+        float bandPerLine = 4f;         // 한 줄이 평균으로 맡는 높이. 이게 촘촘함이다
+        float reach = half.y;           // 위아래로 경기장 끝까지 덮는다
+        int lines = Mathf.Max(2, Mathf.RoundToInt(reach * 2f / bandPerLine));
         float corridor = 1.6f;          // 줄 사이에 반드시 남겨 둘 틈
         float spacing = 3f;             // 같은 줄에서 앞뒤 간격
         float speed = 4.5f;
@@ -438,7 +448,7 @@ public class VamStar : MonoBehaviour
         float minShare = 0.1f;          // 한 줄이 가져갈 몫의 범위. 평균 대비 배율
         float maxShare = 2f;
         float rerollTime = 2f;          // 이만큼마다 몫을 새로 나눈다
-        float edge = 20f;               // 맵 밖 이만큼에서 들어온다
+        float edge = half.x + 1f;       // 경기장 가운데에서 이만큼 왼쪽, 벽 바로 밖에서 들어온다
 
         // 줄마다 통로 몫을 먼저 떼어 둔다. 남은 높이만 무작위로 나눈다.
         // 이래야 아무리 좁게 뽑힌 줄이라도 이웃과의 틈이 corridor 아래로 안 내려간다.
@@ -447,7 +457,7 @@ public class VamStar : MonoBehaviour
         // 한 칸 앞 탄을 내보낸 뒤 다음 탄까지. 이 간격이 곧 줄의 촘촘함이다.
         float tick = spacing / speed;
 
-        // 맵을 가로질러 반대편 밖으로 나갈 만큼만 산다
+        // 경기장을 가로질러 반대편 벽 밖으로 나갈 만큼만 산다
         float life = edge * 2f / speed;
 
         // 가로로 waveLength를 가는 동안 위상이 한 바퀴 돌아야 한다.
@@ -492,7 +502,7 @@ public class VamStar : MonoBehaviour
 
             for (int line = 0; line < lines; line++)
             {
-                BulletStar shot = Shoot(new Vector2(-edge, center[line]), Vector2.right, speed, life);
+                BulletStar shot = Shoot(BossArena.Origin + new Vector2(-edge, center[line]), Vector2.right, speed, life);
 
                 // 줄마다 위상을 90도씩 틀어 이웃한 줄이 같이 움직이지 않게 한다
                 if (shot != null) shot.Wave(amplitude[line], waveSpeed, line * 90f);
@@ -573,26 +583,31 @@ public class VamStar : MonoBehaviour
     // ───────────────────────── 5. 유성우 ─────────────────────────
 
     /// <summary>
-    /// 맵 위쪽 바깥에서 비스듬히 쏟아진다. 보스 자리와 상관없이 늘 하늘에서 떨어진다.
+    /// 경기장 위쪽 벽 바로 밖에서 비스듬히 쏟아진다. 보스 자리와 상관없이 늘 하늘에서 떨어진다.
     ///
     /// 한 발 한 발은 직선이라 읽기 쉽다. 대신 기울기가 제각각이라
     /// 서로 엇갈리며 생기는 틈이 계속 옮겨 다닌다.
     /// </summary>
     private IEnumerator Pattern_5()
     {
-        int perVolley = 10;
+        Vector2 half = FieldHalf;
+        float density = 0.28f;          // 가로 1칸에 한 묶음마다 떨어지는 수. 이게 촘촘함이다
         float interval = 0.5f;
         float speed = 6f;
-        float life = 7f;
-        float spawnHeight = 20f;        // 맵 위 이만큼에서 생긴다
-        float spawnWidth = 18f;         // 가로로 이 범위 안 아무 데나
         float slant = 25f;              // 수직에서 이만큼 기울어 떨어진다
+        float spawnHeight = half.y + 1f;    // 경기장 가운데에서 이만큼 위, 벽 바로 밖에서 생긴다
+        float spawnWidth = half.x + 3f;     // 비스듬히 들어오므로 양옆으로 조금 더 넓게 뿌린다
+
+        int perVolley = Mathf.Max(1, Mathf.RoundToInt(density * spawnWidth * 2f));
+
+        // 가장 기울어진 탄도 아래 벽 밖까지 갈 만큼 산다
+        float life = (spawnHeight * 2f + 1f) / (speed * Mathf.Cos(slant * Mathf.Deg2Rad));
 
         while (true)
         {
             for (int i = 0; i < perVolley; i++)
             {
-                Vector2 at = new Vector2(Random.Range(-spawnWidth, spawnWidth), spawnHeight);
+                Vector2 at = BossArena.Origin + new Vector2(Random.Range(-spawnWidth, spawnWidth), spawnHeight);
 
                 // 아래(-90도)에서 slant만큼 틀어 비스듬히 내려보낸다
                 Vector2 direction = BossAim.FromAngle(-90f + Random.Range(-slant, slant));
@@ -726,7 +741,7 @@ public class VamStar : MonoBehaviour
     // ───────────────────────── 9. 망각의 연 ─────────────────────────
 
     /// <summary>
-    /// 보스와 플레이어를 잇는 축을 기준으로 라그랑주 점 세 자리에 덩어리를 세우고,
+    /// 보스와 플레이어를 잇는 축을 기준으로 라그랑주 점 세 자리로 보스에서 탄을 날려 덩어리를 세우고,
     /// 자리마다 시계·반시계를 번갈아 풀어 준다. 돌면서 점점 벌어지다 사라진다.
     ///
     /// 세 덩어리가 플레이어를 둘러싸는 자리에 생긴다. 어느 쪽으로 도망쳐도
@@ -736,7 +751,8 @@ public class VamStar : MonoBehaviour
     {
         int perPoint = 10;
         float clusterRadius = 1.4f;     // 덩어리 하나의 크기
-        float holdTime = 1.3f;          // 세워 두고 보여주는 시간
+        float flyTime = 0.8f;           // 보스에서 날아가 덩어리로 모이기까지. 이 동안 자리가 보인다
+        float holdTime = 0.5f;          // 다 모인 뒤 세워 두는 시간
         float degreesPerSecond = 60f;
         float growthPerSecond = 2f;     // 1초에 반지름이 이만큼 커진다
         float maxRadius = 10f;          // 여기까지 벌어지면 사라진다
@@ -758,23 +774,25 @@ public class VamStar : MonoBehaviour
                 origin + BossAim.FromAngle(axis - 60f) * distance,
             };
 
-            List<BulletStar> all = new List<BulletStar>(perPoint * points.Length);
+            // 덩어리마다 따로 들고 있어야 어느 자리 탄인지 안다
+            List<Tracked>[] flying = new List<Tracked>[points.Length];
 
-            foreach (Vector2 point in points)
-                all.AddRange(RingAt(point, perPoint, clusterRadius, 0f));
+            for (int p = 0; p < points.Length; p++)
+                flying[p] = FlyOut(origin, RingPoints(points[p], perPoint, clusterRadius, 0f), flyTime);
+
+            yield return new WaitForSeconds(flyTime);
+
+            List<BulletStar>[] clusters = new List<BulletStar>[points.Length];
+            for (int p = 0; p < points.Length; p++) clusters[p] = Land(flying[p]);
 
             yield return new WaitForSeconds(holdTime);
 
-            for (int i = 0; i < all.Count; i++)
+            for (int p = 0; p < points.Length; p++)
             {
-                if (!BossAim.IsAlive(all[i])) continue;
+                float spin = p % 2 == 0 ? degreesPerSecond : -degreesPerSecond;
 
-                // 목록에 자리 순서대로 담겼으니 몇 번째 덩어리인지 나눗셈으로 안다.
-                // RingAt이 중간에 끊겼을 수 있어 마지막 자리로 묶어 둔다.
-                int point = Mathf.Min(i / perPoint, points.Length - 1);
-                float spin = point % 2 == 0 ? degreesPerSecond : -degreesPerSecond;
-
-                all[i].Orbit(null, points[point], spin, growthPerSecond, maxRadius);
+                foreach (BulletStar shot in clusters[p])
+                    if (BossAim.IsAlive(shot)) shot.Orbit(null, points[p], spin, growthPerSecond, maxRadius);
             }
 
             yield return new WaitForSeconds(restTime);
@@ -784,8 +802,11 @@ public class VamStar : MonoBehaviour
     // ───────────────────────── 10. 맞물린 고리 ─────────────────────────
 
     /// <summary>
-    /// 보스를 중심으로 고리 여섯 줄을 세우고, 홀수 줄과 짝수 줄을 반대로 돌린다.
+    /// 보스에서 꽃이 피듯 탄이 퍼져 나가 고리 여섯 줄로 자리 잡고, 홀수 줄과 짝수 줄을 반대로 돌린다.
     /// 다 돌고 나면 전부 바깥으로 풀어 준다.
+    ///
+    /// 고리를 제자리에 바로 깔면 멀리 있던 플레이어 위에 갑자기 탄이 생겨 피할 수가 없다.
+    /// 보스에서 출발해 펼쳐지게 하면 고리가 어디까지 오는지 보고 비킬 수 있다.
     ///
     /// 이웃한 두 줄이 반대로 도니 통로가 한자리에 머물지 않고 계속 어긋난다.
     /// 안쪽으로 파고들려면 두 줄의 틈이 겹치는 순간을 노려야 한다.
@@ -795,6 +816,8 @@ public class VamStar : MonoBehaviour
         int ringCount = 6;
         int perRing = 10;
         float spacing = 2f;             // 줄 사이 거리. 가장 바깥 줄이 spacing x ringCount
+        float bloomTime = 1.5f;         // 보스에서 제 줄까지 펼쳐지는 데 걸리는 시간
+        float petalTwist = 15f;         // 바깥 줄일수록 이만큼씩 비틀어 꽃잎처럼 어긋나게 핀다
         float degreesPerSecond = 22f;
         float holdTime = 0.5f;
         float spinTime = 5f;
@@ -808,8 +831,17 @@ public class VamStar : MonoBehaviour
 
             List<List<BulletStar>> rings = new List<List<BulletStar>>(ringCount);
 
+            // 모든 줄이 보스에서 같이 출발해 같은 시간에 제 반지름에 닿는다.
+            // 바깥 줄일수록 빠르게 나간다. 거리를 시간으로 나누니 둘 중 뭘 바꿔도 제자리에 선다.
             for (int ring = 0; ring < ringCount; ring++)
-                rings.Add(RingAt(center, perRing, spacing * (ring + 1), 0f));
+            {
+                float speed = (spacing * (ring + 1) - BloomStart) / bloomTime;
+                rings.Add(Spread(perRing, speed, bloomTime + 1f, petalTwist * ring));
+            }
+
+            yield return new WaitForSeconds(bloomTime);
+
+            foreach (List<BulletStar> ring in rings) HoldAll(ring);
 
             yield return new WaitForSeconds(holdTime);
 
@@ -835,6 +867,18 @@ public class VamStar : MonoBehaviour
     }
 
     // ───────────────────────── 공용 ─────────────────────────
+
+    /// <summary>경기장이 없을 때의 맵 벽. 가운데에서 이만큼씩.</summary>
+    private const float MapBound = 17f;
+
+    /// <summary>
+    /// 벽에서 쓸고 들어오는 패턴이 덮을 범위의 절반 크기. 가운데는 BossArena.Origin이다.
+    /// 경기장이 있으면 경기장 크기, 없으면(테스트로 맵에서 바로 띄웠을 때) 맵 전체.
+    /// </summary>
+    private static Vector2 FieldHalf => BossArena.Active ? BossArena.HalfSize : new Vector2(MapBound, MapBound);
+
+    /// <summary>Spread가 탄을 만드는 반지름. 보스 중심에서 이만큼 떨어진 자리에 생긴다. 몸통에 겹쳐 보이지 않게</summary>
+    private const float BloomStart = 0.6f;
 
     /// <summary>
     /// 탄 한 발. 바로 직진으로 나간다.
@@ -876,7 +920,7 @@ public class VamStar : MonoBehaviour
     /// <summary>지금 자리에서 사방으로 count발을 고르게 뿌리고 그 목록을 돌려준다.</summary>
     private List<BulletStar> Spread(int count, float speed, float life, float angleOffset = 0f)
     {
-        float spawnRadius = 0.6f;   // 보스 중심에서 이만큼 떨어진 자리에 생긴다. 몸통에 겹쳐 보이지 않게
+        float spawnRadius = BloomStart;
 
         List<BulletStar> spawnedBullets = new List<BulletStar>(count);
 
@@ -896,29 +940,64 @@ public class VamStar : MonoBehaviour
         return spawnedBullets;
     }
 
-    /// <summary>
-    /// center 주위 반지름 radius에 탄을 고리로 늘어놓고 그 자리에 세운다.
-    /// prefab을 비워 두면 기본 탄으로 깐다.
-    /// </summary>
-    private List<BulletStar> RingAt(Vector2 center, int count, float radius, float angleOffset,
-                                    GameObject prefab = null)
+    /// <summary>center 주위 반지름 radius에 count개를 고르게 늘어놓은 자리들.</summary>
+    private static List<Vector2> RingPoints(Vector2 center, int count, float radius, float angleOffset)
     {
-        List<BulletStar> spawnedBullets = new List<BulletStar>(count);
+        List<Vector2> points = new List<Vector2>(count);
         float turn = 360f / count;
 
         for (int i = 0; i < count; i++)
+            points.Add(center + BossAim.FromAngle(angleOffset + turn * i) * radius);
+
+        return points;
+    }
+
+    /// <summary>
+    /// from(보스)에서 targets 자리마다 한 발씩 쏴서, 모두 travelTime 만에 제자리에 닿게 한다.
+    /// 거리를 시간으로 나눠 속도를 정하니 먼 자리일수록 빨리 날아간다.
+    /// travelTime을 기다린 뒤 Land로 세운다.
+    ///
+    /// 자리에 바로 탄을 깔면 멀리 있던 플레이어 위에 갑자기 생긴다. 보스에서 날아오면 어디로 가는지 보인다.
+    /// </summary>
+    private List<Tracked> FlyOut(Vector2 from, List<Vector2> targets, float travelTime, GameObject prefab = null)
+    {
+        List<Tracked> flying = new List<Tracked>(targets.Count);
+
+        foreach (Vector2 target in targets)
         {
-            Vector2 direction = BossAim.FromAngle(angleOffset + turn * i);
+            Vector2 direction = BossAim.Toward(from, target);
+            Vector2 start = from + direction * BloomStart;
 
-            // 바로 세울 거라 수명이 흐르지 않는다. 풀어 줄 때 Launch에서 정해진다.
-            BulletStar spawned = Shoot(center + direction * radius, direction, 0f, 0f, prefab);
-            if (spawned == null) return spawnedBullets;
+            // 속도 0을 넘기면 Shoot이 프리팹 속도를 쓴다. 바로 옆 자리여도 조금은 움직이게 한다
+            float speed = Mathf.Max(0.01f, Vector2.Distance(start, target) / travelTime);
 
-            spawned.Hold();
-            spawnedBullets.Add(spawned);
+            // 세울 때까지만 살면 된다. 한 프레임 늦어도 사라지지 않게 여유를 둔다
+            BulletStar shot = Shoot(start, direction, speed, travelTime + 1f, prefab);
+            if (shot == null) break;
+
+            flying.Add(new Tracked(shot));
         }
 
-        return spawnedBullets;
+        return flying;
+    }
+
+    /// <summary>
+    /// FlyOut으로 날린 탄 중 아직 제 탄인 것만 그 자리에 세워서 돌려준다.
+    /// 날아가다 플레이어에 맞은 탄은 풀로 돌아가 남의 탄이 되어 있을 수 있어 걸러 낸다.
+    /// </summary>
+    private static List<BulletStar> Land(List<Tracked> flying)
+    {
+        List<BulletStar> landed = new List<BulletStar>(flying.Count);
+
+        foreach (Tracked shot in flying)
+        {
+            if (!shot.Alive) continue;
+
+            shot.Bullet.Hold();
+            landed.Add(shot.Bullet);
+        }
+
+        return landed;
     }
 
     /// <summary>퍼지던 탄을 그 자리에 세운다. 세운 동안은 수명이 흐르지 않는다.</summary>

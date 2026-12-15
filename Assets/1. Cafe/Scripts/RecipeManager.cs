@@ -10,8 +10,24 @@ using Random = UnityEngine.Random;
 public class RecipeManager : MonoBehaviour
 {
     public static RecipeManager Instance;
-    
-    private Dictionary<string, int> _price;
+
+    // 레시피 해금 가격표. 번호(인덱스)가 곧 레시피 번호다(0 = 오므라이스). isOpened, 메뉴 UI 배열과 순서가 같다.
+    // 예전에는 Dictionary<string, int>에 넣고 ElementAt(번호)로 꺼냈는데, Dictionary는 순서를 보장하지 않고
+    // ElementAt은 처음부터 하나씩 세어 가는 LINQ라 배열로 바꿨다
+    private static readonly (string name, int price)[] RecipePrices =
+    {
+        ("오므라이스", 1000),
+        ("볶음밥", 3000),
+        ("달걀 샌드위치", 20000),
+        ("카레라이스", 10000),
+        ("딸기 라떼", 2000),
+        ("멜론소다", 10000),
+        ("레몬에이드", 2000),
+        ("연유 라떼", 5000),
+        ("딸기 케이크", 30000),
+        ("푸딩", 30000),
+        ("파르페", 30000),
+    };
 
     [Header("열린 레시피")] 
     public bool[] isOpened;
@@ -33,6 +49,8 @@ public class RecipeManager : MonoBehaviour
     [SerializeField] private DayDialogManager dialogManager;
 
     private Coroutine _fade;
+    private string _recipeUnlockText;   // 레시피 해금 때 쓰는 원래 문구(다른 해금 알림이 바꿔 놓아도 되돌린다)
+    private Action _onPopupClosed;      // 해금 창을 닫을 때 할 일(타임스톱 해금 등)
 
     [Header("열리는 음식")] 
     public GameObject[] lockedMenus;
@@ -47,41 +65,30 @@ public class RecipeManager : MonoBehaviour
             Instance = this;
 
         if (dialogManager == null) dialogManager = FindAnyObjectByType<DayDialogManager>();
+        if (fadeRecipeText != null) _recipeUnlockText = fadeRecipeText.text;
 
         if (closeRecipeButton != null) closeRecipeButton.onClick.AddListener(CloseRecipe);
         else Debug.LogWarning("[RecipeManager] Close Recipe Button이 비어 있어 해금 창을 닫을 수 없다.", this);
-        
-        _price = new Dictionary<string, int>();
-        _price.Add("오므라이스", 1000);
-        _price.Add("볶음밥", 3000);
-        _price.Add("달걀 샌드위치", 20000);
-        _price.Add("카레라이스", 10000);
-        _price.Add("딸기 라떼", 2000);
-        _price.Add("멜론소다", 10000);
-        _price.Add("레몬에이드", 2000);
-        _price.Add("연유 라떼", 5000);
-        _price.Add("딸기 케이크", 30000);
-        _price.Add("푸딩", 30000);
-        _price.Add("파르페", 30000);
-
     }
 
     public void BuyRecipe(int index)
     {
         openRecipeText.transform.parent.gameObject.SetActive(true);
-        openRecipeText.text = $"[{_price.ElementAt(index).Key}] 레시피를 해금하시겠습니까? \n 비용 : {_price.ElementAt(index).Value}원";
+        openRecipeText.text = $"[{RecipePrices[index].name}] 레시피를 해금하시겠습니까? \n 비용 : {RecipePrices[index].price}원";
         _recipeIndex = index;
     }
 
     public void OpenRecipe()
     {
-        if (SaveManager.Instance.Money < _price.ElementAt(_recipeIndex).Value) 
+        int price = RecipePrices[_recipeIndex].price;
+
+        if (SaveManager.Instance.Money < price)
         {
             notEnoughMoneyText.transform.parent.gameObject.SetActive(true);
         }
         else
         {
-            SaveManager.Instance.AddMoney(-_price.ElementAt(_recipeIndex).Value); 
+            SaveManager.Instance.AddMoney(-price);
             Unlock(_recipeIndex);
         }
     }
@@ -118,22 +125,64 @@ public class RecipeManager : MonoBehaviour
     // 레시피를 열고 메뉴/레시피 UI를 바꾼 뒤 해금 연출을 띄운다. 돈은 여기서 다루지 않는다
     private void Unlock(int index)
     {
+        Open(index);
+        ShowPopup(recipeSprites[index], _recipeUnlockText, null);
+    }
+
+    private void Open(int index)
+    {
         isOpened[index] = true;
 
         openedMenus[index].SetActive(true);
         lockedMenus[index].SetActive(false);
         openedRecipes[index].SetActive(true);
         lockedRecipebuttons[index].SetActive(false);
+    }
 
+    /// <summary>열린 레시피 수.</summary>
+    public int OpenedCount
+    {
+        get
+        {
+            int count = 0;
+            foreach (bool opened in isOpened)
+                if (opened) count++;
+            return count;
+        }
+    }
+
+    /// <summary>해금 창 없이 레시피만 연다(EventReward가 여러 개를 연 뒤 창을 차례로 띄울 때). 이미 열렸거나 없는 번호면 false.</summary>
+    public bool OpenQuietly(int index)
+    {
+        if (index < 0 || index >= isOpened.Length || isOpened[index]) return false;
+        Open(index);
+        return true;
+    }
+
+    /// <summary>그 레시피의 해금 창을 띄운다(레시피 해금 문구). 닫으면 onClosed.</summary>
+    public void ShowRecipePopup(int index, Action onClosed) =>
+        ShowPopup(recipeSprites[index], _recipeUnlockText, onClosed);
+
+    /// <summary>
+    /// 레시피 해금 창을 다른 해금 알림에도 쓴다(타임스톱 등). 그림과 문구를 바꿔 띄우고,
+    /// 닫기 버튼을 누르면 onClosed를 부른다. sprite나 text가 비어 있으면 그건 그대로 둔다.
+    /// 대화의 On Next에서 불렀으면 닫을 때 다음 대사로 넘어간다(레시피 해금과 같다).
+    /// </summary>
+    public void ShowUnlockPopup(Sprite sprite, string text, Action onClosed) => ShowPopup(sprite, text, onClosed);
+
+    private void ShowPopup(Sprite sprite, string text, Action onClosed)
+    {
+        _onPopupClosed = onClosed;
         if (_fade != null) StopCoroutine(_fade);
-        _fade = StartCoroutine(FadeRecipe(index));
+        _fade = StartCoroutine(FadeIn(sprite, text));
     }
 
     // 해금 창을 0.5초 동안 서서히 띄운다. 닫는 건 Close Recipe Button이 한다
-    private IEnumerator FadeRecipe(int index)
+    private IEnumerator FadeIn(Sprite sprite, string text)
     {
         fadeRecipeBackground.gameObject.SetActive(true);
-        fadeRecipe.sprite = recipeSprites[index];
+        if (sprite != null) fadeRecipe.sprite = sprite;
+        if (fadeRecipeText != null && text != null) fadeRecipeText.text = text;
 
         const float fadeDuration = 0.5f;
 
@@ -172,6 +221,14 @@ public class RecipeManager : MonoBehaviour
 
         fadeRecipeBackground.gameObject.SetActive(false);
 
+        // 타임스톱 해금처럼 닫을 때 할 일이 있으면 한다
+        Action closed = _onPopupClosed;
+        _onPopupClosed = null;
+        closed?.Invoke();
+
+        // 닫을 때 할 일이 창을 또 띄웠으면(레시피 여러 개를 차례로 보여 줄 때) 대화는 마지막 창을 닫을 때 넘긴다
+        if (fadeRecipeBackground.gameObject.activeSelf) return;
+
         // 버튼을 누른 그 클릭이 대사 넘기기로까지 처리되지 않게 한 프레임 뒤에 이어 간다.
         // 대화 중이 아니면(상점에서 산 경우) ContinueDialog는 아무 일도 하지 않는다
         if (dialogManager != null) StartCoroutine(ContinueDialogNextFrame());
@@ -183,26 +240,32 @@ public class RecipeManager : MonoBehaviour
         dialogManager.ContinueDialog();
     }
 
-    // Fan Interact에서 사용할, 열려 있는 레시피 중 하나를 가져와 주문. 
+    /// <summary>
+    /// 열린 레시피 중 하나를 고르게 무작위로 고른다. 하나도 없으면 -1.
+    /// 손님을 부를 때마다(그리고 부르기 전 확인으로 한 번 더) 불리므로 목록(List)을 새로 만들지 않고
+    /// 한 번 훑으면서 고른다(저수지 샘플링: k번째 열린 레시피를 1/k 확률로 바꿔 든다).
+    /// </summary>
     public int GetRandomOpenedRecipeIndex()
     {
-        List<int> openedList = new List<int>();
+        int picked = -1;
+        int openedCount = 0;
 
         for (int i = 0; i < isOpened.Length; i++)
         {
-            if (isOpened[i])
-            {
-                openedList.Add(i);
-            }
+            if (!isOpened[i]) continue;
+
+            openedCount++;
+            if (Random.Range(0, openedCount) == 0) picked = i;
         }
 
-        if (openedList.Count == 0)
-        {
-            return -1;
-        }
+        return picked;
+    }
 
-        int randomIndex = Random.Range(0, openedList.Count);
-        
-        return openedList[randomIndex];
+    /// <summary>열린 레시피가 하나라도 있는지. 손님을 부르기 전 확인용(무작위를 돌리지 않는다).</summary>
+    public bool HasOpenedRecipe()
+    {
+        for (int i = 0; i < isOpened.Length; i++)
+            if (isOpened[i]) return true;
+        return false;
     }
 }

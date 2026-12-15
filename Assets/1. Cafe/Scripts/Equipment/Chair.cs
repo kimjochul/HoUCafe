@@ -45,6 +45,9 @@ public class Chair : BaseEquipment
     private Sprite originChairSprite;
     private float _orderShowUntil;   // 이 시각까지 주문 말풍선을 보여 준다
 
+    // 그림이 큰 손님이 앉으면 옮기는 표시들(손님마다 E/Q, "...", 게이지, 나머지를 따로 맞춘다)
+    private UIPart[] _uiParts;
+
     [Header("수리 설정")]
     public float repairTime = 5f;
     private float repairTimer = 0f;
@@ -57,6 +60,69 @@ public class Chair : BaseEquipment
         // 손님 대기 게이지는 더 이상 사용하지 않으므로 시작 시 꺼둠
         if (fillUI != null)
             fillUI.transform.parent.gameObject.SetActive(false);
+
+        CollectUIParts();
+    }
+
+    // ── 그림이 큰 손님용 UI 옮기기 ──
+
+    // 옮길 표시 하나: 원래 자리와, 손님에게서 얼마나 옮길지 읽는 방법
+    private class UIPart
+    {
+        public Transform t;
+        public Vector3 home;
+        public Quaternion homeRot;
+        public Func<FanBase, Vector2> offset;
+        public Func<FanBase, float> angle;
+        public Vector2 appliedOffset;
+        public float appliedAngle;
+    }
+
+    // 표시마다 어느 값을 쓸지 정하고 원래 자리를 기억해 둔다
+    private void CollectUIParts()
+    {
+        var parts = new System.Collections.Generic.List<UIPart>();
+
+        void Add(GameObject go, Func<FanBase, Vector2> offset, Func<FanBase, float> angle = null)
+        {
+            if (go == null || parts.Exists(p => p.t == go.transform)) return;
+            parts.Add(new UIPart
+            {
+                t = go.transform, home = go.transform.localPosition, homeRot = go.transform.localRotation,
+                offset = offset, angle = angle ?? (_ => 0f)
+            });
+        }
+
+        Add(e, f => f.eqOffset);
+        Add(q, f => f.eqOffset);
+        Add(waitingUI, f => f.dotsOffset);
+        // 기다리는 시간 게이지(유유코)는 Fill의 부모(Fill Background)째 옮긴다
+        if (fillUI != null) Add(fillUI.transform.parent.gameObject, f => f.gaugeOffset, f => f.gaugeAngle);
+        Add(orderUI, f => new Vector2(0f, f.uiRaise));
+        Add(cheerUI, f => new Vector2(0f, f.uiRaise));
+        if (payMoneyText != null) Add(payMoneyText.gameObject, f => new Vector2(0f, f.uiRaise));
+
+        _uiParts = parts.ToArray();
+    }
+
+    // 지금 손님 값대로 표시들을 옮긴다. x는 의자 바깥쪽이 +(왼쪽 의자는 왼쪽), y는 위가 +.
+    // 값이 바뀔 때만 움직인다(손님이 바뀌거나 인스펙터에서 고칠 때)
+    private void SyncUIParts()
+    {
+        foreach (UIPart part in _uiParts)
+        {
+            Vector2 offset = currentFan != null ? part.offset(currentFan) : Vector2.zero;
+            float angle = currentFan != null ? part.angle(currentFan) : 0f;
+            if (offset == part.appliedOffset && Mathf.Approximately(angle, part.appliedAngle)) continue;
+
+            Vector3 world = new Vector3(isLeft ? -offset.x : offset.x, offset.y, 0f);
+            Vector3 local = part.t.parent != null ? part.t.parent.InverseTransformVector(world) : world;
+            part.t.localPosition = part.home + local;
+            part.t.localRotation = part.homeRot * Quaternion.Euler(0f, 0f, angle);
+
+            part.appliedOffset = offset;
+            part.appliedAngle = angle;
+        }
     }
 
     // ★ 손님 상태를 보고 의자가 자기 UI를 직접 관리 (fillUI 제외 — 수리 전용)
@@ -67,6 +133,8 @@ public class Chair : BaseEquipment
 
     private void UpdateFanUI()
     {
+        SyncUIParts();
+
         FanState state = (currentFan != null && currentFan.StateMachine != null)
             ? currentFan.StateMachine.CurrentState
             : null;
@@ -217,6 +285,9 @@ public class Chair : BaseEquipment
         {
             Item playerItem = HandItem;
             if (playerItem == null || !(playerItem.itemData is FoodData food)) return;
+
+            // 정해진 음식만 받는 손님(BossVisitor)은 다른 음식을 거절한다. 음식은 손에 그대로 남는다
+            if (currentFan.RefusesFood(food)) return;
 
             bool isCorrect = expectedOrder != null && expectedOrder == food;
             if (isCorrect) TimeStop.AddCorrectServe();   // 3번마다 타임스톱 스택 1개

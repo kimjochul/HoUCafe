@@ -16,8 +16,14 @@ public class DeadManager : MonoBehaviour
     [Tooltip("플레이어가 죽으면 켜지는 UI. 재시작 버튼을 자식으로 두세요.")]
     public GameObject deadUI;
 
-    [Tooltip("죽었을 때 자동으로 선택할 버튼(재시작 등). 비워둬도 됩니다.")]
+    [Tooltip("재도전 버튼. 죽었을 때 자동으로 선택된다.")]
     public Button retryButton;
+
+    [Tooltip("가게로 돌아가기 버튼")]
+    public Button backButton;
+
+    [Tooltip("죽으면 바로 끌 배경 음악")]
+    public IntroLoopBGM bgm;
     
     [Header("재시작")]
     [Tooltip("재시작 시 되돌릴 기본 중력 세기. Physics2D.gravity는 전역값이라 씬을 다시 불러도 남습니다.")]
@@ -46,6 +52,9 @@ public class DeadManager : MonoBehaviour
     {
         if (deadUI != null) deadUI.SetActive(false);
 
+        if (retryButton != null) retryButton.onClick.AddListener(Restart);
+        if (backButton != null)  backButton.onClick.AddListener(BackToCafe);
+
         if (SansPlayerStatus.instance != null)
             SansPlayerStatus.instance.OnDied += OnPlayerDied;
     }
@@ -62,6 +71,8 @@ public class DeadManager : MonoBehaviour
         if (IsPlayerDead) return;
         IsPlayerDead = true;
 
+        if (bgm != null) bgm.Stop();
+
         Invoke(nameof(ShowDeadUI), showDelay);
     }
 
@@ -75,14 +86,28 @@ public class DeadManager : MonoBehaviour
         if (retryButton != null) retryButton.Select();
     }
 
-    /// <summary>재시작 버튼의 On Click에 연결. 돈은 깎인 상태 그대로 유지된다.</summary>
+    /// <summary>재도전. 돈은 깎인 상태 그대로 유지된다.</summary>
     public void Restart()
     {
-        // 전역 값이라 씬을 다시 불러도 남는다
+        ResetGlobals();
+
+        // 카페에서 초대장으로 들어왔으면 이 씬만 다시 연다(카페는 뒤에 그대로)
+        if (BossInvitation.InBossScene) BossInvitation.Retry();
+        else SceneManager.LoadScene(gameObject.scene.buildIndex);
+    }
+
+    /// <summary>가게로 돌아가기. 이 씬을 닫고 카페를 다시 켠다(포기).</summary>
+    public void BackToCafe()
+    {
+        ResetGlobals();
+        BossInvitation.Return(false);
+    }
+
+    // 전역 값이라 씬을 다시 불러도 남는다
+    private void ResetGlobals()
+    {
         Physics2D.gravity = new Vector2(0f, -defaultGravityPower);
         Time.timeScale = 1f;
-
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
     
     /// <summary>플레이어를 제외한 최상단 오브젝트를 전부 끈다.</summary>

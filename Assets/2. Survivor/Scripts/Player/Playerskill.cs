@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// 플레이어 스킬. 보스를 잡을 때마다 하나씩 얻는다(UnlockNext). 한 번 얻으면 영구다. 플레이어 오브젝트에 붙인다.
 /// 순서는 시간 느리게 → 휠 확대·축소 → 별. 다 얻은 뒤에 또 잡으면 아무 일 없다.
 ///
-///   시간 느리게 : 스페이스바. slowSeconds 동안 적·보스·적 탄이 slowWorldScale배로 느려진다.
+///   시간 느리게 : Q(사쿠야의 회중시계). slowSeconds 동안 적·보스·적 탄이 slowWorldScale배로 느려진다.
 ///                느린 시간이 끝난 뒤 slowCooldown이 지나야 다시 쓸 수 있다.
 ///                플레이어와 플레이어 탄은 GameTime으로 움직여 느려지지 않는다.
 ///   휠 확대·축소 : 얻으면 쿨타임 없이 계속 마우스 휠로 시야를 넓히고 좁힐 수 있다. 실제 렌즈는 VamPlayer가 움직인다.
@@ -47,7 +47,7 @@ public class PlayerSkill : MonoBehaviour
         public Color cooldownColor = Color.white;
     }
 
-    [Header("시간 느리게 (스페이스바)")]
+    [Header("시간 느리게 (Q)")]
     [Tooltip("처음부터 갖고 있는지. 테스트할 때 켠다.")]
     [SerializeField] private bool slowUnlocked = false;
 
@@ -64,10 +64,6 @@ public class PlayerSkill : MonoBehaviour
     [SerializeField] private float slowWorldScale = 0.3f;
 
     [SerializeField] private SkillSlot slowUI = new SkillSlot();
-
-    [Header("휠 확대·축소")]
-    [Tooltip("처음부터 갖고 있는지. 테스트할 때 켠다.")]
-    [SerializeField] private bool zoomUnlocked = false;
 
     [Header("별 (E)")]
     [Tooltip("처음부터 갖고 있는지. 테스트할 때 켠다.")]
@@ -97,7 +93,6 @@ public class PlayerSkill : MonoBehaviour
     private float _baseFixedDeltaTime;
 
     public bool SlowUnlocked => slowUnlocked;
-    public bool ZoomUnlocked => zoomUnlocked;
     public bool StarUnlocked => starUnlocked;
     public bool IsSlowing => _slowLeft > 0f;
 
@@ -137,7 +132,7 @@ public class PlayerSkill : MonoBehaviour
             _starCooldownLeft = Mathf.Max(0f, _starCooldownLeft - dt);
 
             Keyboard kb = Keyboard.current;
-            if (kb != null && kb.spaceKey.wasPressedThisFrame) UseSlow();
+            if (kb != null && kb.qKey.wasPressedThisFrame) UseSlow();
             if (kb != null && kb.eKey.wasPressedThisFrame) UseStar();
 
             UpdateSlow(dt);
@@ -152,10 +147,15 @@ public class PlayerSkill : MonoBehaviour
     /// 아직 없는 스킬 중 다음 것을 하나 얻는다. 보스를 잡을 때 부른다.
     /// 얻었으면 true, 이미 다 있으면 false.
     /// </summary>
+    /// <summary>아직 얻을 스킬이 남았는지.</summary>
+    public bool HasNext => !slowUnlocked || !starUnlocked;
+
+    /// <summary>얻은 스킬 수. 다음에 얻을 스킬의 순서(0 시간 느리게, 1 별)와 같다.</summary>
+    public int UnlockedCount => (slowUnlocked ? 1 : 0) + (starUnlocked ? 1 : 0);
+
     public bool UnlockNext()
     {
         if (!slowUnlocked) { UnlockSlow(); return true; }
-        if (!zoomUnlocked) { UnlockZoom(); return true; }
         if (!starUnlocked) { UnlockStar(); return true; }
         return false;
     }
@@ -164,13 +164,6 @@ public class PlayerSkill : MonoBehaviour
     public void UnlockSlow()
     {
         slowUnlocked = true;
-        RefreshUI();
-    }
-
-    /// <summary>휠 확대·축소를 얻는다. 이미 있으면 아무 일 없다.</summary>
-    public void UnlockZoom()
-    {
-        zoomUnlocked = true;
         RefreshUI();
     }
 
@@ -214,7 +207,7 @@ public class PlayerSkill : MonoBehaviour
 
     // ───────────────────────── 시간 느리게 ─────────────────────────
 
-    /// <summary>스킬이 있고 쿨타임이 끝났으면 쓴다. 스페이스바가 부른다. 버튼에 연결해도 된다.</summary>
+    /// <summary>스킬이 있고 쿨타임이 끝났으면 쓴다. Q가 부른다. 버튼에 연결해도 된다.</summary>
     public void UseSlow()
     {
         if (!slowUnlocked || IsSlowing || _cooldownLeft > 0f) return;

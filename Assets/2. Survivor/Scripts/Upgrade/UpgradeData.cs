@@ -21,6 +21,12 @@ public enum UpgradeEffect
     /// 0.5를 넣으면 두 번 먹을 때마다 한 발 늘어난다.
     /// </summary>
     HomingCountAdd,
+
+    /// <summary>
+    /// 음양옥 개수와 유도탄 수를 번갈아 하나씩 올린다. 값은 쓰지 않는다.
+    /// 둘을 한꺼번에 올리면 유도탄이 개수 × 발수라 레벨의 제곱으로 불어난다.
+    /// </summary>
+    OrbOrShotAdd,
 }
 
 /// <summary>효과 하나. 한 증강이 여러 개를 가진다.</summary>
@@ -80,6 +86,10 @@ public class UpgradeData : ScriptableObject
                 // 반올림하지 않는다. 소수가 쌓이는 게 이 효과의 요점이다.
                 case UpgradeEffect.HomingCountAdd:
                     stats.AddHomingCount(entry.value);
+                    break;
+
+                case UpgradeEffect.OrbOrShotAdd:
+                    stats.AddOrbOrShot();
                     break;
             }
         }

@@ -27,7 +27,7 @@ Transform:
   m_GameObject: {fileID: 596736237464891528}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -14.08223, y: 2.09935, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -83,7 +83,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Yuyuko
   anim: {fileID: 0}
-  agent: {fileID: 0}
+  moveSpeed: 1
+  flipFacing: 1
+  seatOffset: {x: 0, y: 1}
+  eqOffset: {x: 0, y: 2}
+  dotsOffset: {x: 0.2, y: 1.5}
+  gaugeOffset: {x: 1.5, y: -1.5}
+  gaugeAngle: 90
+  uiRaise: 0
   orderTime: 15
   waitOrderTime: 0
   dishTime: 60
@@ -97,12 +104,22 @@ MonoBehaviour:
   orderItem: {fileID: 0}
   needCheer: 0
   giveFame: 0
+  forcedOrderIndex: -1
   hasPaid: 0
+  isSeated: 0
+  seatAisle: {x: 0, y: 0, z: 0}
   maxRounds: 11
   bossEatTime: 1
-  cheerChance: 1
+  cheerChance: 0
   waitChairLimit: 20
   leaveOnFail: 0
+  firstDishTime: 60
+  dishTimeStep: 5
+  minDishTime: 5
+  lastOrderId: 999
+  introTalkKey: Yuyuko
+  clearSprite: {fileID: 21300000, guid: 5e064513c7674a88a52457f7b2562dce, type: 3}
+  clearMessage: "\uB3C8\uC774 2\uBC30\uB85C \uB298\uC5B4\uB0AC\uC2B5\uB2C8\uB2E4!"
 --- !u!1 &7556461741972843140
 GameObject:
   m_ObjectHideFlags: 0
@@ -183,7 +200,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 11
+  m_SortingOrder: 101
   m_MaskInteraction: 0
   m_Sprite: {fileID: -5738662995600735818, guid: c8cc0527cefff44458e4a08b5ddc0ac3, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}

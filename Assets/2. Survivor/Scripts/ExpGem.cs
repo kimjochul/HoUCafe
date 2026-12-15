@@ -13,10 +13,11 @@ public class ExpGem : MonoBehaviour
     [SerializeField] private float pickupDistance = 0.3f;
 
     // 경험치는 젬 프리팹이 정한다. 떨어뜨리는 쪽은 몇 개를 떨어뜨릴지만 정한다.
-    // 1짜리와 10짜리를 쓰려면 Amount만 다른 프리팹을 두 개 만들면 된다.
+    // 1짜리와 10짜리를 쓰려면 Amount만 다른 프리팹을 두 개 만들면 된다. 0.1처럼 소수도 된다(0.1 단위).
     // 풀은 프리팹마다 따로라서, 10짜리 프리팹에서 나온 젬은 다시 꺼내도 10이다.
-    [Tooltip("이 젬이 주는 경험치.")]
-    [SerializeField] private int amount = 1;
+    [Tooltip("이 젬이 주는 경험치. 0.1 단위까지(0.1, 0.5, 1, 10 …).")]
+    [Min(0.1f)]
+    [SerializeField] private float amount = 1f;
 
     private Action<ExpGem> _onRelease;
     private Coroutine _magnetRoutine;

@@ -103,7 +103,7 @@ public class CafeDialogManager : MonoBehaviour, IDialogView<CafeLine>, IDialogEv
     [Tooltip("대화를 끝까지 넘겼을 때(마지막 줄까지 읽고 한 번 더 눌렀을 때) 켤 캔버스. 비워 두면 안 쓴다.")]
     public GameObject realStartCanvas;
 
-    [Tooltip("켜면 이벤트(서명 등) 동안 대화창을 숨겼다가 ContinueDialog 때 다시 띄운다.")]
+    [Tooltip("켜면 이벤트(서명, 유카리 등장 등) 동안 대화창과 캐릭터 그림을 숨겼다가 ContinueDialog 때 다시 띄운다.")]
     public bool hideTalkDuringEvent = true;
 
     // 예전 형식. "예전 대사를 새 칸으로 옮기기"에서만 읽는다.
@@ -211,7 +211,7 @@ public class CafeDialogManager : MonoBehaviour, IDialogView<CafeLine>, IDialogEv
 
     // On Next에 연결된 함수가 있는 줄이면, 넘긴 뒤 그 함수를 부르고 ContinueDialog를 기다린다
     IEnumerator IDialogEvents<CafeLine>.AfterLine(CafeLine line, int index) =>
-        line.onNext != null && line.onNext.GetPersistentEventCount() > 0 ? Hold(line.onNext) : null;
+        DialogSystem.HasCalls(line.onNext) ? Hold(line.onNext) : null;
 
     private IEnumerator Hold(UnityEvent onNext)
     {
@@ -219,7 +219,8 @@ public class CafeDialogManager : MonoBehaviour, IDialogView<CafeLine>, IDialogEv
         _holding = true;
 
         bool hide = hideTalkDuringEvent && CanHideTalk();
-        if (hide) talkUIObject.SetActive(false);
+        bool leftShown = IsShown(leftImage), rightShown = IsShown(rightImage);
+        if (hide) ShowTalk(false, false, false);
 
         // 이벤트 함수에서 에러가 나도 대화가 영원히 멈추지 않게, 에러를 띄우고 다음 줄로 넘어간다
         try { onNext.Invoke(); }
@@ -229,10 +230,31 @@ public class CafeDialogManager : MonoBehaviour, IDialogView<CafeLine>, IDialogEv
             _holding = false;
         }
 
-        while (_holding) yield return null;
+        // 함수가 ContinueDialog를 안 부르면 대화가 멈춘 채로 남는다. 10초 넘게 기다리면 어느 함수인지 알린다
+        float warnAt = Time.unscaledTime + 10f;
+        while (_holding)
+        {
+            if (warnAt > 0f && Time.unscaledTime >= warnAt)
+            {
+                Debug.LogWarning($"[{GetType().Name}] On Next({DialogSystem.DescribeCalls(onNext)})가 10초째 ContinueDialog를 안 불러 대화가 멈춰 있다. " +
+                                 "그 줄 On Next에 다음 줄로 넘겨 주는 함수만 넣었는지 확인할 것.", this);
+                warnAt = 0f;
+            }
+            yield return null;
+        }
 
-        if (hide && dialog.IsPlaying) talkUIObject.SetActive(true);
+        if (hide && dialog.IsPlaying) ShowTalk(true, leftShown, rightShown);
     }
+
+    // 대화창과 양쪽 캐릭터 그림을 함께 켜고 끈다. 그림은 숨기기 전에 나와 있던 쪽만 다시 켠다
+    private void ShowTalk(bool talk, bool left, bool right)
+    {
+        talkUIObject.SetActive(talk);
+        if (leftImage != null) leftImage.gameObject.SetActive(left);
+        if (rightImage != null) rightImage.gameObject.SetActive(right);
+    }
+
+    private static bool IsShown(Image image) => image != null && image.gameObject.activeSelf;
 
     // 대화창을 끄면 이 오브젝트도 같이 꺼지는 배치(CafeDialogManager가 대화창 안에 붙어 있음)면 숨기지 않는다.
     // 꺼지는 순간 대화를 돌리던 코루틴이 같이 죽어서, ContinueDialog를 불러도 다음 줄이 영영 안 나온다.

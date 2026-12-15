@@ -116,6 +116,7 @@ public class Mob : Enemy
     {
         OnDie();
         DropExpGems();
+        SurvivorSfx.Kill();
 
         if (!despawnOnDeath) return;
 

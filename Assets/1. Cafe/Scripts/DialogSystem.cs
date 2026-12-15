@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
 /// <summary>
@@ -28,6 +29,23 @@ public interface IDialogView<T>
 public interface IDialogEvents<T>
 {
     IEnumerator AfterLine(T line, int index);
+}
+
+/// <summary>
+/// 상황에 따라 건너뛸 줄이 있는 화면만 함께 구현한다. true면 그 줄은 보여 주지도, 이벤트를 부르지도 않는다.
+/// </summary>
+public interface IDialogSkip<T>
+{
+    bool Skip(T line, int index);
+}
+
+/// <summary>
+/// 저절로 넘어가는 줄이 있는 화면만 함께 구현한다. 0보다 큰 값을 돌려주면 그 줄은
+/// 그만큼(실제 시간, 초) 뒤에 저절로 넘어가고, 그동안 넘기기 입력은 받지 않는다. 0이면 평소대로 입력을 기다린다.
+/// </summary>
+public interface IDialogAuto<T>
+{
+    float AutoAdvance(T line, int index);
 }
 
 /// <summary>
@@ -67,6 +85,9 @@ public class DialogSystem
     /// <summary>대화가 진행 중인지. 다른 스크립트가 입력을 막을 때 본다.</summary>
     public bool IsPlaying { get; private set; }
 
+    /// <summary>키나 Advance()로 다음 줄로 넘길 때마다 불린다(넘기기 효과음 등). 자동으로 넘어가는 줄에서는 안 불린다.</summary>
+    public event Action Advanced;
+
     private int _generation;        // 새로 재생하거나 멈출 때마다 1씩. 옛 코루틴은 자기 번호가 다르면 스스로 끝난다
     private bool _advanceRequested;
     private Action _closeCurrent;    // 지금 열려 있는 화면을 닫는 법. Stop에서 쓴다
@@ -105,9 +126,12 @@ public class DialogSystem
 
         for (int i = 0; i < lines.Count; i++)
         {
+            if (view is IDialogSkip<T> skipper && skipper.Skip(lines[i], i)) continue;
+
             view.Show(lines[i], i);
 
-            yield return WaitForAdvance(generation);
+            float auto = view is IDialogAuto<T> timer ? timer.AutoAdvance(lines[i], i) : 0f;
+            yield return auto > 0f ? WaitRealtime(auto, generation) : WaitForAdvance(generation);
             if (generation != _generation) yield break;   // 그 사이 Stop되거나 다른 대화가 시작됐다
 
             // 이 줄 뒤에 이벤트가 있으면 끝날 때까지 기다린다. 그동안 넘기기 입력은 받지 않는다.
@@ -138,6 +162,32 @@ public class DialogSystem
         Finish();
     }
 
+    /// <summary>
+    /// On Next에 실제로 부를 함수가 있는지. 인스펙터에서 +만 누르고 비워 둔 칸(오브젝트나 함수가 None)은 세지 않는다.
+    /// 빈 칸만 있는 줄을 "이벤트 있음"으로 보면 ContinueDialog를 불러 줄 함수가 없어 대화가 영영 멈춘다.
+    /// </summary>
+    public static bool HasCalls(UnityEventBase onNext)
+    {
+        if (onNext == null) return false;
+
+        for (int i = 0; i < onNext.GetPersistentEventCount(); i++)
+            if (onNext.GetPersistentTarget(i) != null && !string.IsNullOrEmpty(onNext.GetPersistentMethodName(i)))
+                return true;
+        return false;
+    }
+
+    /// <summary>On Next에 걸린 함수 이름들(경고용). 예: DayEventManager.YukariLeave</summary>
+    public static string DescribeCalls(UnityEventBase onNext)
+    {
+        var names = new List<string>();
+        for (int i = 0; i < onNext.GetPersistentEventCount(); i++)
+        {
+            UnityEngine.Object target = onNext.GetPersistentTarget(i);
+            if (target != null) names.Add($"{target.GetType().Name}.{onNext.GetPersistentMethodName(i)}");
+        }
+        return string.Join(", ", names);
+    }
+
     /// <summary>넘기기 입력이 들어올 때까지 기다린다. 대화 밖에서 "아무 키나 누르세요"에 쓸 수 있다.</summary>
     public IEnumerator WaitForInput() => WaitForAdvance(_generation, ignoreStop: true);
 
@@ -159,11 +209,19 @@ public class DialogSystem
             if (_advanceRequested || KeyPressed())
             {
                 _advanceRequested = false;
+                Advanced?.Invoke();
                 yield break;
             }
 
             yield return null;
         }
+    }
+
+    /// <summary>seconds(실제 시간)만큼 기다린다. 그 사이 Stop되면 바로 끝난다. 입력은 보지 않는다.</summary>
+    private IEnumerator WaitRealtime(float seconds, int generation)
+    {
+        float until = Time.unscaledTime + seconds;
+        while (Time.unscaledTime < until && generation == _generation) yield return null;
     }
 
     private void Finish()

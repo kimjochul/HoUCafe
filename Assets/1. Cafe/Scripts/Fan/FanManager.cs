@@ -136,16 +136,21 @@ public class FanManager : MonoBehaviour
         }
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    // ★ 테스트용 입력 키 (원하는 손님 골라서 스폰). 에디터와 Development Build에서만 들어간다.
+    // 정식 빌드에서 시청자 화면에 1~5를 누르면 손님·보스가 튀어나오지 않게 컴파일에서 뺀다
     private void Update()
     {
-        // ★ 테스트용 입력 키 추가 (원하는 손님 골라서 스폰)
-        if (Keyboard.current.digit1Key.wasPressedThisFrame) SpawnAndMoveFans(normalFanPrefab);
-        if (Keyboard.current.digit2Key.wasPressedThisFrame) SpawnAndMoveFans(moeFanPrefab);
-        if (Keyboard.current.digit3Key.wasPressedThisFrame) SpawnAndMoveFans(trollFanPrefab);
-        if (Keyboard.current.digit4Key.wasPressedThisFrame) SpawnAndMoveFans(richFanPrefab);
-        if (Keyboard.current.digit5Key.wasPressedThisFrame) SpawnYuyuko();
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null) return;
 
+        if (keyboard.digit1Key.wasPressedThisFrame) SpawnAndMoveFans(normalFanPrefab);
+        if (keyboard.digit2Key.wasPressedThisFrame) SpawnAndMoveFans(moeFanPrefab);
+        if (keyboard.digit3Key.wasPressedThisFrame) SpawnAndMoveFans(trollFanPrefab);
+        if (keyboard.digit4Key.wasPressedThisFrame) SpawnAndMoveFans(richFanPrefab);
+        if (keyboard.digit5Key.wasPressedThisFrame) SpawnYuyuko();
     }
+#endif
 
     public bool SpawnYuyuko()
     {
@@ -187,19 +192,22 @@ public class FanManager : MonoBehaviour
     
     /// <summary>
     /// 빈 의자에 손님을 하나 부른다. 부른 손님을 돌려준다(못 불렀으면 null).
-    /// prefabToSpawn이 비어 있으면 종류는 확률대로. 가게가 꽉 찼으면(최대 손님 수) 부르지 않는다. 유유코는 예외.
+    /// prefabToSpawn이 비어 있으면 종류는 확률대로. 영업 중이 아니거나 가게가 꽉 찼으면(최대 손님 수) 부르지 않는다. 유유코는 예외.
     /// orderIndex가 0 이상이면 그 레시피를 주문한다(채팅 손님). 아니면 열린 레시피 중 무작위.
     /// </summary>
     public FanBase SpawnAndMoveFans(GameObject prefabToSpawn = null, int orderIndex = -1)
     {
         bool isBoss = prefabToSpawn != null && prefabToSpawn == yuyukoPrefab;
+
+        // 손님은 영업 중에만 들어온다(테스트 키, 채팅 모두). 그래야 판 돈이 전부 오늘 정산에 잡힌다. 유유코는 예외
+        if (!isBoss && (DayManager.Instance == null || !DayManager.Instance.IsOpen)) return null;
         if (!isBoss && IsFull) return null;
 
         Chair emptyChair = GetRandomEmptyChair();
         if (emptyChair == null) return null;
 
         // 열린 레시피가 없으면 손님이 주문을 못 정해서 걷지 않고 그 자리에 서 있게 된다. 아예 부르지 않는다
-        if (RecipeManager.Instance == null || RecipeManager.Instance.GetRandomOpenedRecipeIndex() == -1)
+        if (RecipeManager.Instance == null || !RecipeManager.Instance.HasOpenedRecipe())
         {
             Debug.LogWarning("[FanManager] 열린 레시피가 하나도 없어 손님을 부르지 않았다. RecipeManager의 Is Opened를 확인할 것.", this);
             return null;
@@ -248,6 +256,33 @@ public class FanManager : MonoBehaviour
         }
 
         return fanBrain;
+    }
+
+    /// <summary>
+    /// 보스 손님(코가사, 요우무)을 빈 의자에 부른다. 영업 중이 아니어도 온다(초대장을 받는 건 영업이 끝난 뒤다).
+    /// 돈과 명성, 손님 수에는 잡히지 않는다(돈을 안 낸다). 빈 의자가 없거나 주문을 못 정하면 null.
+    /// </summary>
+    public BossVisitor SpawnVisitor(BossVisitor prefab)
+    {
+        if (prefab == null) return null;
+
+        Chair emptyChair = GetRandomEmptyChair();
+        if (emptyChair == null) return null;
+
+        BossVisitor visitor = Instantiate(prefab, fanSpawner);
+        visitor.transform.localPosition = Door;
+        visitor.transform.localScale = Vector3.one;
+        visitor.SetupGuest(emptyChair);
+
+        // 주문을 못 정했으면(열린 레시피 없음) 걷지 않는다. 의자를 돌려주고 없던 일로
+        if (visitor.StateMachine.CurrentState == null)
+        {
+            visitor.LeaveChair();
+            Destroy(visitor.gameObject);
+            return null;
+        }
+
+        return visitor;
     }
 
     // ───────────────────────── 이동 경로 ─────────────────────────
@@ -380,18 +415,24 @@ public class FanManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 빈 의자 중 하나를 고르게 무작위로 고른다. 없으면 null.
+    /// 유유코는 빈 의자가 날 때까지 매 프레임 이걸 부르므로, 빈 의자 목록(List)을 새로 만들지 않고
+    /// 한 번 훑으면서 고른다(저수지 샘플링: k번째 빈 의자를 1/k 확률로 바꿔 든다 → 모든 빈 의자가 같은 확률).
+    /// </summary>
     public Chair GetRandomEmptyChair()
     {
-        List<Chair> emptyChairs = new List<Chair>();
-        foreach (var chair in chairs)
+        Chair picked = null;
+        int emptyCount = 0;
+
+        foreach (Chair chair in chairs)
         {
-            if (!chair.isUsed && !chair.isBroken) emptyChairs.Add(chair);
+            if (chair == null || chair.isUsed || chair.isBroken) continue;
+
+            emptyCount++;
+            if (Random.Range(0, emptyCount) == 0) picked = chair;
         }
-        
-        if (emptyChairs.Count > 0)
-        {
-            return emptyChairs[Random.Range(0, emptyChairs.Count)];
-        }
-        return null;
+
+        return picked;
     }
 }

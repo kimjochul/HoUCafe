@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using TMPro;
+using UnityEngine.UI;
 
 public class UIManager : MonoBehaviour
 {
@@ -12,6 +13,16 @@ public class UIManager : MonoBehaviour
     // 배열 대신 부모 역할을 할 GameObject 하나만 받습니다.
     public TextMeshProUGUI reputationText;
     public GameObject stars;
+
+    [Header("왼쪽 위 날짜 (숫자 그림은 DayManager의 Numbers를 쓴다)")]
+    [Tooltip("100의 자리 그림.")]
+    public Image dayHundreds;
+    [Tooltip("10의 자리 그림.")]
+    public Image dayTens;
+    [Tooltip("1의 자리 그림.")]
+    public Image dayOnes;
+    [Tooltip("켜면 앞자리 0은 숨긴다(1일차면 1만 보인다). 끄면 001처럼 보인다.")]
+    public bool hideLeadingZeros = true;
 
     private void Awake()
     {
@@ -46,6 +57,14 @@ public class UIManager : MonoBehaviour
             UpdateMoneyUI(SaveManager.Instance.Money);
             UpdateReputationUI(SaveManager.Instance.Reputation);
         }
+
+        // OnEnable 때 DayManager가 아직 없었을 수도 있어 여기서 한 번 더(두 번 붙지 않게 빼고 붙인다)
+        if (DayManager.Instance != null)
+        {
+            DayManager.Instance.OnDayEnded -= RefreshUI;
+            DayManager.Instance.OnDayEnded += RefreshUI;
+        }
+        UpdateDayUI();
     }
 
     private void OnDisable()
@@ -84,5 +103,27 @@ public class UIManager : MonoBehaviour
             UpdateMoneyUI(SaveManager.Instance.Money);
             UpdateReputationUI(SaveManager.Instance.Reputation);
         }
+        UpdateDayUI();
+    }
+
+    // 왼쪽 위 날짜. 지금 맞이하는 날(시작하면 1일차, 하루가 끝나 영수증·대화까지 마치면 다음 날)
+    private void UpdateDayUI()
+    {
+        DayManager dayManager = DayManager.Instance;
+        if (dayManager == null || dayManager.numbers == null || dayManager.numbers.Length < 10) return;
+
+        int shown = Mathf.Clamp(dayManager.IsOpen ? dayManager.day : dayManager.day + 1, 0, 999);
+        SetDigit(dayHundreds, shown / 100, shown < 100);
+        SetDigit(dayTens, shown / 10 % 10, shown < 10);
+        SetDigit(dayOnes, shown % 10, false);
+    }
+
+    private void SetDigit(Image image, int digit, bool isLeadingZero)
+    {
+        if (image == null) return;
+
+        bool hide = hideLeadingZeros && isLeadingZero;
+        image.gameObject.SetActive(!hide);
+        if (!hide) image.sprite = DayManager.Instance.numbers[digit];
     }
 }

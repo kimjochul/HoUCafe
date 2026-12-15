@@ -55,9 +55,41 @@ public class VamBoss : Enemy
              "시작할 때 채우기 이미지 아래로 옮겨져 지금 깎이는 칸 가운데에 선다.")]
     [SerializeField] private TMP_Text healthText;
 
+    [Header("등장")]
+    [Tooltip("보스가 나타나기 전에 그 자리에서 먼저 틀 이펙트(Sunny Spawn 등). 비워 두면 바로 나타난다.")]
+    [SerializeField] private GameObject spawnEffect;
+
+    [Tooltip("등장 이펙트 전체 길이(초). 스스로 꺼지지 않는 이펙트는 이 시간이 지나면 거둔다.")]
+    [Min(0f)]
+    [SerializeField] private float spawnEffectSeconds = 1.5f;
+
+    [Tooltip("이펙트를 튼 뒤 이만큼(초) 지나 보스가 나타난다. 이펙트가 번쩍하는 순간에 맞춘다. " +
+             "이펙트는 보스가 나타난 뒤에도 끝까지 돈다.")]
+    [Min(0f)]
+    [SerializeField] private float spawnAppearDelay = 1f;
+
+    /// <summary>등장 이펙트 프리팹. GameManager가 보스를 만들기 전에 프리팹에서 읽는다.</summary>
+    public GameObject SpawnEffect => spawnEffect;
+    public float SpawnEffectSeconds => spawnEffectSeconds;
+
+    /// <summary>이펙트 시작부터 보스가 나타나기까지. 이펙트 길이를 넘지 않는다.</summary>
+    public float SpawnAppearDelay => Mathf.Min(spawnAppearDelay, spawnEffectSeconds);
+
+    [Header("탄 지우기")]
+    [Tooltip("페이즈를 넘기거나 죽는 순간 날아다니는 적 탄을 전부 지운다. 그때 탄 자리마다 틀 부서지는 이펙트. " +
+             "비워 두면 이펙트 없이 지운다. 풀에서 꺼내니 AnimationEndDespawn을 붙여 둔다.")]
+    [SerializeField] private GameObject bulletBreakEffect;
+
     [Header("죽음")]
     [Tooltip("잡히는 이펙트. BossCatchEffect가 붙은, 보스 프리팹 안의 꺼 둔 자식을 넣는다. 비워 두면 바로 사라진다.")]
     [SerializeField] private BossCatchEffect catchEffect;
+
+    [Tooltip("잡히는 이펙트가 끝나고 보스가 사라지는 자리에서 틀 이펙트(Boss Down). 비워 두면 그냥 사라진다.")]
+    [SerializeField] private GameObject vanishEffect;
+
+    [Tooltip("사라지는 이펙트 길이(초). 이게 끝나야 다음 스테이지로 넘어간다. 끝나면 이펙트도 거둔다.")]
+    [Min(0f)]
+    [SerializeField] private float vanishEffectSeconds = 1.5f;
 
     [Header("칸막이")]
     [Tooltip("페이즈 문턱마다 세울 칸막이 스프라이트. 개수는 Phase Thresholds 개수를 따른다. " +
@@ -133,15 +165,27 @@ public class VamBoss : Enemy
 
         _phase = now;
 
+        // 다음 패턴으로 넘어간다. 앞 패턴 탄이 남지 않게 지운다
+        Bullet.ClearEnemyBullets(bulletBreakEffect);
+
         if (phaseBreak <= 0f) return;
 
         if (_break != null) StopCoroutine(_break);
         _break = StartCoroutine(PhaseBreak());
     }
 
+    /// <summary>잡히는 이펙트가 붙잡는 동작(Catch Start)을 마칠 때까지 기다린다. 이펙트가 없으면 바로 끝난다.</summary>
+    public IEnumerator WaitCaught()
+    {
+        if (catchEffect != null) yield return catchEffect.WaitForCaught();
+    }
+
     // 체력이 0이 되는 순간. 사라지지 않고 잡힌 채로 대사를 기다린다. 사라지는 건 Vanish가 한다.
     protected override void OnDeath()
     {
+        // 죽는 순간 날아다니던 탄도 같이 부서진다
+        Bullet.ClearEnemyBullets(bulletBreakEffect);
+
         // 잡히는 이펙트부터 켠다. 뒤에서 무슨 일이 생겨도 이건 보이게.
         if (catchEffect != null) catchEffect.Play();
         else Debug.LogWarning($"[VamBoss] {name}: Catch Effect 칸이 비어 있어 잡히는 이펙트가 안 나온다.", this);
@@ -160,14 +204,20 @@ public class VamBoss : Enemy
     }
 
     /// <summary>
-    /// 잡히는 이펙트의 마무리가 끝나기를 기다렸다가 보스를 치운다. 보스를 잡은 뒤 대사가 끝나면 부른다.
-    /// 부른 쪽이 yield return으로 돌린다. 보스 스크립트가 꺼져 있어도 상관없다.
+    /// 보스를 잡은 뒤 대사가 끝나면 부른다. 부른 쪽이 yield return으로 돌린다.
+    ///   잡히는 이펙트의 마무리(Catch End) → 보스가 사라지며 그 자리에 사라지는 이펙트 → 이펙트가 끝날 때까지 기다림
+    /// 보스를 치운 뒤에도 기다림은 부른 쪽 코루틴에서 이어진다. 보스 스크립트가 꺼져 있어도 상관없다.
     /// </summary>
     public IEnumerator Vanish()
     {
         if (catchEffect != null) yield return catchEffect.Finish();
 
+        float wait = vanishEffect != null ? vanishEffectSeconds : 0f;
+        DespawnTimer.Play(vanishEffect, transform.position, vanishEffectSeconds);
+
         Destroy(gameObject);
+
+        if (wait > 0f) yield return new WaitForSeconds(wait);
     }
 
     private IEnumerator PhaseBreak()

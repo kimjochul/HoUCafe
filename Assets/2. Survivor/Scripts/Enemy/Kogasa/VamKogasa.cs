@@ -3,7 +3,15 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// 보스 타타라 코가사. 아직 탄막은 없고 움직임만 있다.
+/// 보스 타타라 코가사. 본인은 탄막 없이 몸으로만 덤비고, 탄막은 페이즈마다 불러낸 Face가 쏜다.
+///
+/// 소환 (Face Prefabs 순서: 써니, 루나, 스타)
+///   페이즈 0: 써니 / 페이즈 1: 루나 / 페이즈 2: 스타 / 페이즈 3: 셋 다.
+///   n번째 페이즈엔 n번째 Face만 나오고, Face 수를 넘는 페이즈에선 전부 나온다.
+///   페이즈가 바뀌어 쉬기 시작하면 이번 페이즈에 없는 Face를 치운다.
+///   쉬는 시간(무적)이 끝나면 있어야 하는데 없는 Face를 코가사 곁에서 불러낸다. 싸움이 시작될 때도 부른다.
+///   Face는 쓰러져도 사라지지 않고 잠시 뒤 일어나 다시 쏜다(KogasaFace).
+///   코가사가 죽거나 치워지면 같이 사라진다.
 ///
 ///   배회(wanderTime) → 사라짐(fadeOutTime) → 숨음(hiddenTime)
 ///   → 플레이어에게서 떨어진 곳에서 나타남(fadeInTime). 거리는 할 행동에 따라 다르다
@@ -20,7 +28,7 @@ using UnityEngine.InputSystem;
 ///   체력이 VamBoss의 Phase Thresholds를 하나 지날 때마다 VamBoss가 쉬는 시간(무적)을 건다.
 ///   코가사는 VamBoss.InBreak를 보고, 쉬는 동안 하던 걸 끊고 배회만 한다. 끝나면 다음 페이즈를 시작한다.
 ///   쉬는 동안에는 Face들도 탄막을 쏘지 않는다. Face들은 FacesMayFire를 보고 판단한다.
-///   페이즈 번호(Stage)가 곧 Face들이 쏘는 패턴 번호다. 문턱 4개로 다섯 페이즈, Face 패턴도 다섯 개.
+///   문턱 3개로 네 페이즈. 페이즈마다 나오는 Face가 다르다(위 소환).
 ///
 /// 다른 보스처럼 VamBoss(Enemy를 상속한 보스용)를 옆에 붙여 쓴다.
 /// 체력(Max Health)은 VamBoss가 넣고, 죽으면 VamBoss가 치운다. VamBoss 설정은 이렇게 둔다.
@@ -40,7 +48,7 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(VamBoss))]
 public class VamKogasa : MonoBehaviour
 {
-    /// <summary>지금 몸이 어떻게 움직이는지. 체력 페이즈(Stage)와는 다른 것이다.</summary>
+    /// <summary>지금 몸이 어떻게 움직이는지. 체력 페이즈와는 다른 것이다.</summary>
     private enum Motion
     {
         Wander,
@@ -143,6 +151,14 @@ public class VamKogasa : MonoBehaviour
     [Tooltip("행동이 끝나고 다시 배회하기 전 멈춰 있는 시간.")]
     [SerializeField] private float recoverTime = 0.8f;
 
+    [Header("소환")]
+    [Tooltip("페이즈마다 불러낼 Face들. 순서가 곧 페이즈다: 써니(0), 루나(1), 스타(2). 그다음 페이즈는 셋 다. " +
+             "코가사가 죽거나 사라지면 같이 사라진다.")]
+    [SerializeField] private KogasaFace[] facePrefabs;
+
+    [Tooltip("Face들이 나오는 자리. 코가사에서 이만큼 떨어진 둘레에 고르게 나온다.")]
+    [SerializeField] private float summonRadius = 1.5f;
+
     [Header("테스트")]
     [Tooltip("켜면 숫자 키로 행동을 바로 시켜 볼 수 있다. 0 돌진, 1 부풀기, 2 장판.")]
     [SerializeField] private bool debugKeys = true;
@@ -156,18 +172,11 @@ public class VamKogasa : MonoBehaviour
     /// </summary>
     public static bool FacesMayFire { get; private set; }
 
-    /// <summary>
-    /// 지금 몇 번째 페이즈인지. 0부터 센다.
-    /// Face들은 이 번호와 같은 번호의 패턴을 쏜다. 0페이즈면 0번 패턴.
-    /// </summary>
-    public static int Stage { get; private set; }
-
     // 씬을 다시 시작하면 지난 판의 값이 남으므로 초기화한다
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
         FacesMayFire = false;
-        Stage = 0;
     }
 
     private Health _health;
@@ -187,6 +196,9 @@ public class VamKogasa : MonoBehaviour
     private bool _stopped;
 
     private Vector2 _wanderPoint;
+
+    // 불러낸 Face들. facePrefabs와 같은 순서로, 안 나와 있으면 null. 코가사가 사라질 때 같이 치운다
+    private KogasaFace[] _faces;
 
     private Vector2 _dashDirection;
     private float _dashRemaining;
@@ -225,8 +237,7 @@ public class VamKogasa : MonoBehaviour
         _wasInBreak = false;
         RestoreBody();
 
-        // 켜질 때의 체력으로 시작한다. 처음 켜질 때는 쉬지 않고 바로 싸운다.
-        Stage = CurrentStage();
+        // 처음 켜질 때는 쉬지 않고 바로 싸운다
         FacesMayFire = true;
 
         // 꺼져 있던 동안의 이동이 한 프레임 속도로 잡히면 예측이 맵 밖으로 튄다
@@ -238,6 +249,13 @@ public class VamKogasa : MonoBehaviour
 
         StartCoroutine(MainLoop());
     }
+
+    // GameManager는 소환 직후(Awake, OnEnable 다음) 이 스크립트를 꺼 두고 대사가 끝나야 켠다.
+    // Start는 처음 켜질 때 한 번만 불리므로, 여기가 곧 "싸움이 시작되는 순간"이다.
+    private void Start() => SyncFaces();
+
+    // 씬을 닫을 때도 불린다. 풀이 먼저 사라졌을 수 있으니 이펙트 없이 치운다
+    private void OnDestroy() => DismissFaces(false);
 
     // 스크립트만 꺼서는 코루틴이 멈추지 않는다. 오브젝트가 꺼질 때만 저절로 멈춘다.
     // 숨은 채로, 부푼 채로 꺼지면 그 모습 그대로 남으니 여기서 되돌린다.
@@ -264,12 +282,11 @@ public class VamKogasa : MonoBehaviour
             _motion = Motion.Still;
             RestoreBody();
 
-            // 보스를 잡았는데 Face들이 계속 쏘면 안 된다
+            // 보스를 잡았는데 Face들이 계속 쏘면 안 된다. 같이 사라진다
             FacesMayFire = false;
+            DismissFaces();
             return;
         }
-
-        Stage = CurrentStage();
 
         // 쉬는 시간은 VamBoss가 정한다. 들어가는 순간과 끝나는 순간만 잡아서 처리한다.
         if (_boss.InBreak != _wasInBreak)
@@ -284,6 +301,67 @@ public class VamKogasa : MonoBehaviour
         TrackPlayer();
         FacePlayer();
         Move();
+    }
+
+    // ───────────────────────── 소환 ─────────────────────────
+
+    /// <summary>이번 페이즈에 i번째 Face가 나와야 하는지. n번째 페이즈엔 n번째만, Face 수를 넘으면 전부.</summary>
+    private bool FaceWanted(int i)
+    {
+        int phase = _boss.Phase;
+        return phase >= facePrefabs.Length || phase == i;
+    }
+
+    /// <summary>
+    /// 이번 페이즈에 맞춰 Face를 치우고, summon이면 모자란 Face를 불러낸다.
+    /// 이미 나와 있고 이번에도 필요한 Face는 그대로 둔다(쓰러져 있으면 쓰러진 채로).
+    /// 새로 부르는 Face는 코가사 둘레 summonRadius에 나온다. 경기장 밖으로 나가는 자리는 안으로 당긴다.
+    /// </summary>
+    private void SyncFaces(bool summon = true)
+    {
+        if (facePrefabs == null || _health.IsDead) return;
+
+        _faces ??= new KogasaFace[facePrefabs.Length];
+
+        Vector2 center = transform.position;
+        float turn = 360f / Mathf.Max(1, facePrefabs.Length);
+
+        for (int i = 0; i < facePrefabs.Length; i++)
+        {
+            bool wanted = FaceWanted(i);
+
+            if (!wanted && _faces[i] != null)
+            {
+                // 퇴장 이펙트를 틀고 사라진다. 제 탄도 같이 치운다(KogasaFace.OnDisable)
+                _faces[i].Vanish();
+                _faces[i] = null;
+            }
+            else if (summon && wanted && _faces[i] == null && facePrefabs[i] != null)
+            {
+                // 여럿이 한꺼번에 나와도 겹치지 않게 위쪽부터 고르게 벌린다
+                Vector2 at = ClampToArea(center + BossAim.FromAngle(90f + turn * i) * summonRadius);
+                _faces[i] = Instantiate(facePrefabs[i], at, Quaternion.identity);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 불러낸 Face를 전부 치운다. withEffect면 저마다 퇴장 이펙트를 틀고 사라진다.
+    /// 쏘던 탄은 각 Face가 꺼지면서 치운다.
+    /// </summary>
+    private void DismissFaces(bool withEffect = true)
+    {
+        if (_faces == null) return;
+
+        for (int i = 0; i < _faces.Length; i++)
+        {
+            if (_faces[i] == null) continue;
+
+            if (withEffect) _faces[i].Vanish();
+            else Destroy(_faces[i].gameObject);
+
+            _faces[i] = null;
+        }
     }
 
     // ───────────────────────── 테스트 ─────────────────────────
@@ -353,9 +431,6 @@ public class VamKogasa : MonoBehaviour
 
     // ───────────────────────── 페이즈 ─────────────────────────
 
-    /// <summary>지금 페이즈. 문턱은 VamBoss에 있고 계산도 저쪽이 한다.</summary>
-    private int CurrentStage() => _boss.Phase;
-
     /// <summary>
     /// VamBoss가 쉬는 시간을 걸었다. 하던 행동을 끊고 배회만 한다.
     /// 부푼 채로, 숨은 채로 끊길 수 있으니 몸부터 되돌린다. 무적은 VamBoss가 이미 걸었다.
@@ -367,14 +442,18 @@ public class VamKogasa : MonoBehaviour
         FacesMayFire = false;
         RestoreBody();
 
+        // 이번 페이즈에 없는 Face만 먼저 치운다. 새 Face는 쉬는 시간(무적)이 끝나야 부른다
+        SyncFaces(summon: false);
+
         // 쉬는 동안은 배회만 한다. 멈춰 서 있으면 쉬는 게 아니라 고장 난 것처럼 보인다.
         _motion = Motion.Wander;
         PickWanderPoint();
     }
 
-    /// <summary>쉬는 시간이 끝났다. 다음 페이즈. 지금은 페이즈마다 하는 일이 같다.</summary>
+    /// <summary>쉬는 시간이 끝났다. 다음 페이즈. 코가사 본인은 페이즈마다 하는 일이 같고, 달라지는 건 Face다.</summary>
     private void EndBreak()
     {
+        SyncFaces();
         FacesMayFire = true;
         StartCoroutine(MainLoop());
     }
@@ -437,6 +516,8 @@ public class VamKogasa : MonoBehaviour
         switch (_motion)
         {
             case Motion.Wander:
+                // 목적지가 경기장 밖이면 안쪽으로 당긴다(벽에 붙어 멈추지 않게)
+                _wanderPoint = ClampToArea(_wanderPoint);
                 next = Vector2.MoveTowards(here, _wanderPoint, wanderSpeed * Time.deltaTime);
 
                 // 목적지는 늘 범위 안에서 고르므로 막혀서 못 가는 일은 없다
@@ -697,6 +778,8 @@ public class VamKogasa : MonoBehaviour
 
     private Vector2 ClampToArea(Vector2 point)
     {
+        if (BossArena.Active) return BossArena.Clamp(point, areaMin, areaMax);
+
         return new Vector2(
             Mathf.Clamp(point.x, areaMin.x, areaMax.x),
             Mathf.Clamp(point.y, areaMin.y, areaMax.y));
@@ -704,6 +787,10 @@ public class VamKogasa : MonoBehaviour
 
     private bool InArea(Vector2 point)
     {
+        if (BossArena.Active)
+            return point.x >= BossArena.AreaMin.x && point.x <= BossArena.AreaMax.x
+                && point.y >= BossArena.AreaMin.y && point.y <= BossArena.AreaMax.y;
+
         return point.x >= areaMin.x && point.x <= areaMax.x
             && point.y >= areaMin.y && point.y <= areaMax.y;
     }

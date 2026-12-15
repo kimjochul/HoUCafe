@@ -31,6 +31,9 @@ public class PlayerLife : MonoBehaviour, IDamageable
 
     public event Action OnDied;
 
+    /// <summary>이어하기로 되살아났을 때. 쓰러진 모습을 되돌리는 데 쓴다.</summary>
+    public event Action OnRevived;
+
     /// <summary>맞아서 한 칸 깎였을 때(죽는 한 방은 OnDied만). 피격 애니메이션용.</summary>
     public event Action OnHit;
 
@@ -72,6 +75,7 @@ public class PlayerLife : MonoBehaviour, IDamageable
 
         _currentHits--;
         OnHitsChanged?.Invoke(_currentHits);
+        SurvivorSfx.Hit();
 
         if (IsDead)
         {
@@ -90,6 +94,21 @@ public class PlayerLife : MonoBehaviour, IDamageable
 
         _currentHits = Mathf.Min(MaxHits, _currentHits + hits);
         OnHitsChanged?.Invoke(_currentHits);
+    }
+
+    /// <summary>
+    /// 쓰러진 자리에서 체력을 가득 채워 되살린다(이어하기). 살아 있으면 아무것도 안 한다.
+    /// 일어나자마자 맞지 않게 피격 무적을 한 번 걸어 준다.
+    /// </summary>
+    public void Revive()
+    {
+        if (!IsDead) return;
+
+        _currentHits = MaxHits;
+        OnHitsChanged?.Invoke(_currentHits);
+        OnRevived?.Invoke();
+
+        StartCoroutine(HitInvincibility());
     }
 
     /// <summary>

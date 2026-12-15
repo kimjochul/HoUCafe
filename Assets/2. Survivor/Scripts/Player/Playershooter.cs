@@ -85,6 +85,7 @@ public class PlayerShooter : MonoBehaviour
         if (_timer > 0f) return;
 
         Fire();
+        SurvivorSfx.Shoot();
         _timer += Mathf.Max(0.01f, FireInterval);
     }
 

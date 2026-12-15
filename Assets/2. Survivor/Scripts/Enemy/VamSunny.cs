@@ -270,42 +270,29 @@ public class VamSunny : MonoBehaviour
         }
     }
 
-    // ───────────────────────── 3. 틈 있는 원 ─────────────────────────
+    // ───────────────────────── 3. 고른 원 ─────────────────────────
 
     /// <summary>
-    /// 한 바퀴를 쏘면서 연속된 몇 발을 빼놓는다. 그 자리가 유일한 피난처다.
-    ///
-    /// 틈은 매번 아무 데나 생기지 않는다. 직전 자리에서 몇 칸만 움직인다.
-    /// 왼쪽에 있던 틈이 갑자기 오른쪽으로 가버리면 달려갈 수가 없기 때문.
-    /// 왼쪽 → 왼쪽 위 → 위 처럼 이어져야 쫓아갈 만한 패턴이 된다.
+    /// 한 바퀴를 빈틈없이 고르게 쏜다. 매번 반 칸씩 돌려서 쏘므로
+    /// 앞 원의 탄 사이 틈이 다음 원에서는 탄 자리가 된다. 제자리에 서 있으면 맞고, 조금씩 비켜야 한다.
     /// </summary>
     private IEnumerator Pattern_3()
     {
-        int count = 36;
-        int gapWidth = 4;       // 빠지는 연속 발 수
-        int gapDrift = 3;       // 한 번에 옮겨갈 수 있는 최대 칸 수. 3이면 최대 30도
+        int count = 24;         // 한 바퀴 탄 수. 15도 간격
         float interval = 1f;
-        float speed = 4.5f;     // 느리게. 틈을 보고 달려갈 여유를 준다
+        float speed = 4.5f;
 
         float turn = 360f / count;
-        int gapStart = Random.Range(0, count);
+        float offset = 0f;
 
         while (true)
         {
             Vector2 origin = transform.position;
 
             for (int i = 0; i < count; i++)
-            {
-                // gapStart부터 gapWidth발은 쏘지 않는다. 한 바퀴를 넘어가도 이어지게 나머지 연산
-                int distanceFromGap = (i - gapStart + count) % count;
-                if (distanceFromGap < gapWidth) continue;
+                Shoot(origin, BossAim.FromAngle(offset + turn * i), 1f, speed);
 
-                Shoot(origin, BossAim.FromAngle(turn * i), 1f, speed);
-            }
-
-            // 1~gapDrift칸만 좌우 중 한쪽으로 옮긴다. 0은 뽑지 않아 항상 조금씩 움직인다.
-            int drift = Random.Range(1, gapDrift + 1) * (Random.value < 0.5f ? -1 : 1);
-            gapStart = (gapStart + drift + count) % count;
+            offset = offset == 0f ? turn * 0.5f : 0f;   // 반 칸씩 번갈아 비튼다
 
             yield return new WaitForSeconds(interval);
         }
@@ -421,12 +408,16 @@ public class VamSunny : MonoBehaviour
     {
         if (_health.IsDead) return;
 
+        // 목적지가 경기장 밖이면(경기장이 펼쳐지기 전에 고른 것 등) 안쪽으로 당긴다.
+        // 안 그러면 벽에 붙은 채 영영 닿지 못해 멈춰 선다
+        _moveTarget = BossArena.Clamp(_moveTarget, areaMin, areaMax);
+
         Vector2 next = Vector2.MoveTowards(transform.position, _moveTarget, moveSpeed * Time.deltaTime);
 
         // 어떤 경우에도 범위 밖으로는 나가지 않는다.
         // 시작 위치가 범위 밖이어도 이 줄이 바로 안으로 끌어당긴다.
-        next.x = Mathf.Clamp(next.x, areaMin.x, areaMax.x);
-        next.y = Mathf.Clamp(next.y, areaMin.y, areaMax.y);
+        // 경기장이 있으면 경기장 안에서만 움직인다(BossArena)
+        next = BossArena.Clamp(next, areaMin, areaMax);
 
         transform.position = next;
 
@@ -436,9 +427,9 @@ public class VamSunny : MonoBehaviour
 
     private Vector2 PickMoveTarget()
     {
-        return new Vector2(
-            Random.Range(areaMin.x, areaMax.x),
-            Random.Range(areaMin.y, areaMax.y));
+        Vector2 min = BossArena.Active ? BossArena.AreaMin : areaMin;
+        Vector2 max = BossArena.Active ? BossArena.AreaMax : areaMax;
+        return new Vector2(Random.Range(min.x, max.x), Random.Range(min.y, max.y));
     }
 
     // 에디터에서 이동 범위를 눈으로 확인한다.

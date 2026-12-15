@@ -4,7 +4,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 플레이어의 수치(체력, 공격력, 방어력, 재생력)와 그 변화 이벤트를 담당한다.
+/// 플레이어의 수치(체력, 공격력)와 그 변화 이벤트를 담당한다.
+/// 예전의 추가 공격력·방어력·재생력은 기획을 단순하게 하려고 없앴다(HP만 관리).
 /// 이동/입력 같은 행동은 SansPlayer가 맡는다.
 /// </summary>
 public class SansPlayerStatus : MonoBehaviour
@@ -21,24 +22,13 @@ public class SansPlayerStatus : MonoBehaviour
     [Tooltip("체력이 0이 되면 켜집니다. 죽은 동안에는 입력과 이동이 모두 멈춥니다.")]
     public bool isDead;
 
-    [Header("Stats")]
-    [Tooltip("기본 공격력. 공격해도 사라지지 않고 계속 유지됩니다.")]
-    [Min(0)] public int baseAttack = 10;
+    [Header("Attack")]
+    [Tooltip("행동(ACT)으로 쌓인 공격 배율. 1이면 그대로, 공격해도 사라지지 않는다.")]
+    [Min(1f)] public float attackMultiplier = 1f;
 
-    [Tooltip("아이템으로 더해진 추가 공격력. 한 번 공격하면 0으로 사라집니다.")]
-    [Min(0)] public int bonusAttack = 0;
-
-    [Tooltip("기본 방어력. 계속 유지됩니다.")]
-    [Min(0)] public int baseDefense = 0;
-
-    [Tooltip("아이템으로 더해진 추가 방어력. 보스 패턴이 끝나면 0으로 사라집니다.")]
-    [Min(0)] public int bonusDefense = 0;
-
-    [Tooltip("기본 체력 재생력. 플레이어 턴이 올 때마다 이만큼 회복합니다.")]
-    [Min(0)] public int baseRegen = 0;
-
-    [Tooltip("아이템으로 더해진 추가 재생력. 한 번 재생하면 0으로 사라집니다.")]
-    [Min(0)] public int bonusRegen = 0;
+    [Header("[TEST] 무적")]
+    [Tooltip("켜면 맞아도 체력이 줄지 않고, 들어온 피해를 콘솔에 적는다.\n패턴이 끝나면 그 패턴에서 받은 피해 합계를 적는다. 테스트가 끝나면 끌 것.")]
+    public bool testNoDeath;
 
     [Header("HP UI")]
     [Tooltip("체력바로 쓸 Image. Image Type을 Filled로 설정해두세요.")]
@@ -47,20 +37,11 @@ public class SansPlayerStatus : MonoBehaviour
     [Tooltip("체력 수치를 \"현재/최대\" 형식으로 표시할 텍스트. (예: 100/100)")]
     public TMP_Text hpText;
 
-    /// <summary>실제 적용되는 공격력 (기본 + 추가)</summary>
-    public int TotalAttack => baseAttack + bonusAttack;
-
-    /// <summary>실제 적용되는 방어력 (기본 + 추가)</summary>
-    public int TotalDefense => baseDefense + bonusDefense;
-
-    /// <summary>실제 적용되는 재생력 (기본 + 추가)</summary>
-    public int TotalRegen => baseRegen + bonusRegen;
+    /// <summary>공격 게이지에서 나온 피해에 행동 배율을 곱한 최종 피해량</summary>
+    public int ScaleAttack(int meterDamage) => Mathf.RoundToInt(meterDamage * attackMultiplier);
 
     /// <summary>체력이 바뀔 때마다 (현재, 최대) 로 발행됩니다.</summary>
     public event Action<int, int> OnHealthChanged;
-
-    /// <summary>공격력/방어력/재생력이 바뀔 때 발행됩니다.</summary>
-    public event Action OnStatsChanged;
 
     /// <summary>체력이 0이 되어 사망했을 때 발행됩니다.</summary>
     public event Action OnDied;
@@ -119,16 +100,22 @@ public class SansPlayerStatus : MonoBehaviour
     //  체력
     // ─────────────────────────────────────────────
 
-    /// <summary>데미지를 입힌다. 방어력만큼 감소하되 최소 1은 들어간다.</summary>
+    /// <summary>데미지를 입힌다.</summary>
     public void TakeDamage(int amount)
     {
         if (isDead || amount <= 0) return;
 
-        int finalDamage = Mathf.Max(1, amount - TotalDefense);
+        if (testNoDeath)
+        {
+            _patternDamage += amount;
+            Debug.Log($"[TEST] 피격 {amount} (이번 패턴 합계 {_patternDamage})");
+            OnDamaged?.Invoke(amount);
+            return;
+        }
 
-        currentHealth = Mathf.Max(0, currentHealth - finalDamage);
+        currentHealth = Mathf.Max(0, currentHealth - amount);
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
-        OnDamaged?.Invoke(finalDamage);
+        OnDamaged?.Invoke(amount);
         
         if (currentHealth <= 0) Die();
     }
@@ -142,21 +129,6 @@ public class SansPlayerStatus : MonoBehaviour
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
-    /// <summary>최대 체력 대비 퍼센트만큼 회복한다. 소수점은 버린다.</summary>
-    public void HealPercent(int percent)
-        => Heal(Mathf.FloorToInt(maxHealth * percent / 100f));
-
-    /// <summary>최대 체력을 올린다. 늘어난 만큼 현재 체력도 함께 채운다.</summary>
-    public void AddMaxHealth(int amount)
-    {
-        if (amount <= 0) return;
-
-        maxHealth += amount;
-
-        OnHealthChanged?.Invoke(currentHealth, maxHealth);
-        OnStatsChanged?.Invoke();
-    }
-
     private void Die()
     {
         if (isDead) return;
@@ -168,74 +140,28 @@ public class SansPlayerStatus : MonoBehaviour
     }
 
     // ─────────────────────────────────────────────
-    //  스탯
+    //  [TEST] 패턴별 피해 기록
     // ─────────────────────────────────────────────
 
-    /// <summary>추가 공격력을 올린다. 공격하면 사라진다.</summary>
-    public void AddAttack(int amount)
+    private int _patternDamage;
+
+    /// <summary>패턴이 시작될 때 YoumuPattern이 부른다. 피해 합계를 0으로.</summary>
+    public void BeginPatternDamage() => _patternDamage = 0;
+
+    /// <summary>패턴이 끝날 때 YoumuPattern이 부른다. 테스트 무적이면 그 패턴에서 받은 피해 합계를 적는다.</summary>
+    public void ReportPatternDamage(string patternLabel)
     {
-        bonusAttack = Mathf.Max(0, bonusAttack + amount);
-        OnStatsChanged?.Invoke();
+        if (testNoDeath) Debug.Log($"[TEST] {patternLabel} - 체력 {_patternDamage} 소비함");
+        _patternDamage = 0;
     }
 
-    /// <summary>추가 방어력을 올린다. 보스 패턴이 끝나면 사라진다.</summary>
-    public void AddDefense(int amount)
+    // ─────────────────────────────────────────────
+    //  공격
+    // ─────────────────────────────────────────────
+
+    /// <summary>공격 배율을 factor배 한다(행동할 때마다 복리로 쌓인다).</summary>
+    public void MultiplyAttack(float factor)
     {
-        bonusDefense = Mathf.Max(0, bonusDefense + amount);
-        OnStatsChanged?.Invoke();
-    }
-
-    /// <summary>추가 재생력을 올린다. 한 번 재생하면 사라진다.</summary>
-    public void AddRegen(int amount)
-    {
-        bonusRegen = Mathf.Max(0, bonusRegen + amount);
-        OnStatsChanged?.Invoke();
-    }
-
-    /// <summary>기본 공격력을 올린다. (영구)</summary>
-    public void AddBaseAttack(int amount)
-    {
-        baseAttack = Mathf.Max(0, baseAttack + amount);
-        OnStatsChanged?.Invoke();
-    }
-
-    /// <summary>기본 방어력을 올린다. (영구)</summary>
-    public void AddBaseDefense(int amount)
-    {
-        baseDefense = Mathf.Max(0, baseDefense + amount);
-        OnStatsChanged?.Invoke();
-    }
-
-    /// <summary>기본 재생력을 올린다. (영구)</summary>
-    public void AddBaseRegen(int amount)
-    {
-        baseRegen = Mathf.Max(0, baseRegen + amount);
-        OnStatsChanged?.Invoke();
-    }
-
-    /// <summary>공격에 쓸 피해량을 반환하고 추가 공격력을 소모한다.</summary>
-    public int ConsumeAttack()
-    {
-        int damage = TotalAttack;
-
-        bonusAttack = 0;
-        OnStatsChanged?.Invoke();
-
-        return damage;
-    }
-
-    /// <summary>
-    /// 보스 패턴이 끝나고 플레이어 턴이 시작될 때 호출.
-    /// 추가 방어력을 소모하고 재생력만큼 회복한다.
-    /// </summary>
-    public void StartPlayerTurn()
-    {
-        bonusDefense = 0;
-
-        int regen = TotalRegen;
-        if (regen > 0) Heal(regen);
-
-        bonusRegen = 0;
-        OnStatsChanged?.Invoke();
+        attackMultiplier *= factor;
     }
 }
