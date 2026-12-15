@@ -1,9 +1,10 @@
 # 호유카페 (HoUCafe)
 
-방송 시청자가 채팅으로 손님이 되어 주문하는 2D 카페 경영 게임. 카페 영업 사이사이 초대장으로 보스전(뱀서라이크 / 언더테일식 탄막)에 들어간다. 1인 개발.
+방송 시청자가 채팅으로 손님이 되어 주문하는 2D 카페 경영 게임. 카페 영업 사이사이 초대장으로 보스전(뱀서라이크 / 언더테일식 탄막)에 들어간다. 2인 개발(기획 · 프로그래밍 전부를 맡고, 아트는 팀원 1명).
 
 - **개발 기간:** 2025.09 ~ 진행 중
-- **개발 인원:** 1인 (게임 로직 · 툴 · 방송 연동 전체)
+- **개발 인원:** 2인 (나 + 아트 1명) — 나: 기획 · 스토리 · 대사, 게임 로직 전체, 툴, 방송 연동
+- **시연 영상:** [YouTube · 35분](https://www.youtube.com/watch?v=oV2D4qmn_Hk) (카페 → 서바이버 → 요우무 전투, 설명란에 장면별 타임라인)
 - **환경:** Unity 6 (6000.3), C#, URP 2D, Input System, Cinemachine 3, TextMeshPro, Newtonsoft.Json
 - **방송 연동:** 치지직 Open API (OAuth, 채팅 Socket.IO), Cloudflare Workers
 
@@ -18,10 +19,47 @@
 | 0. 튜토리얼 | 마우스로 계약서에 직접 서명하고 카페를 넘겨받는 도입부 |
 | 1. 카페 | 손님 응대 → 요리 → 서빙 → 정산. 레시피 해금, 장비 배치, 상점, 빚 상환, 날짜별 이벤트 대화 |
 | 2. 서바이버 | 상자를 부수며 레벨업 → 보스전. 삼요정(써니·루나·스타) → 최종 보스 코가사 |
-| 3. 요우무 | 언더테일식 턴제 탄막 보스전. 중력 방향이 바뀌는 패턴 |
+| 3. 요우무 | 언더테일식 턴제 탄막 보스전. 중력 방향이 바뀌는 패턴, 공격 게이지, 쓰러뜨림 · 불살 · 즉살 세 갈래 엔딩 |
 
 - 카페 손님은 **방송 채팅으로만** 온다. 시청자가 `!볶음밥`을 치면 그 닉네임을 단 손님이 들어와 볶음밥을 주문한다
 - 서바이버에서는 시청자가 `!버프` / `!너프`로 룰렛을 돌려 플레이어에게 효과를 건다
+
+---
+
+## 핵심 코드 (씬별)
+
+### 1. 카페
+| 시스템 | 핵심 코드 |
+| --- | --- |
+| 손님 AI (상태 머신) | [FanStates.cs](Assets/1.%20Cafe/Scripts/Fan/FanStates.cs) · [FanBase.cs](Assets/1.%20Cafe/Scripts/Fan/FanBase.cs) · [FanManager.cs](Assets/1.%20Cafe/Scripts/Fan/FanManager.cs) |
+| 레시피 · 아이템 데이터 | [RecipeBook.cs](Assets/1.%20Cafe/Scripts/Item%20&&%20Slot/RecipeBook.cs) · [CafeDataMigration.cs](Assets/1.%20Cafe/Scripts/Editor/CafeDataMigration.cs) |
+| 장비 (가공 흐름) | [BaseEquipment.cs](Assets/1.%20Cafe/Scripts/Equipment/BaseEquipment.cs) · [AutoProcessStation.cs](Assets/1.%20Cafe/Scripts/Equipment/AutoProcessStation.cs) |
+| 영업 · 정산 · 날짜 이벤트 | [DayManager.cs](Assets/1.%20Cafe/Scripts/DayManager.cs) · [CafeRules.cs](Assets/1.%20Cafe/Scripts/CafeRules.cs) · [DayEventManager.cs](Assets/1.%20Cafe/Scripts/DayEventManager.cs) |
+| 보스 손님 · 초대장 | [Yuyuko.cs](Assets/1.%20Cafe/Scripts/Fan/Yuyuko.cs) · [BossVisitor.cs](Assets/1.%20Cafe/Scripts/Fan/BossVisitor.cs) · [Bossinvitation.cs](Assets/1.%20Cafe/Scripts/Bossinvitation.cs) |
+| 채팅 주문 · 타임스톱 | [CafeChatOrders.cs](Assets/ChzzkDonation/CafeChatOrders.cs) · [TimeStop.cs](Assets/1.%20Cafe/Scripts/TimeStop.cs) |
+
+### 2. 서바이버
+| 시스템 | 핵심 코드 |
+| --- | --- |
+| 풀링 · 스폰 | [VamPoolmanager.cs](Assets/2.%20Survivor/Scripts/VamPoolmanager.cs) · [EnemySpawner.cs](Assets/2.%20Survivor/Scripts/Enemy/EnemySpawner.cs) |
+| 적 · 탄 상속 | [Enemy.cs](Assets/2.%20Survivor/Scripts/Enemy/Enemy.cs) · [Bullet.cs](Assets/2.%20Survivor/Scripts/Player/Bullet.cs) |
+| 시간 조작 · 스킬 | [Gametime.cs](Assets/2.%20Survivor/Scripts/Gametime.cs) · [Playerskill.cs](Assets/2.%20Survivor/Scripts/Player/Playerskill.cs) |
+| 스테이지 진행 · 보스 | [GameManager.cs](Assets/2.%20Survivor/Scripts/GameManager.cs) · [StageManager.cs](Assets/2.%20Survivor/Scripts/StageManager.cs) · [VamKogasa.cs](Assets/2.%20Survivor/Scripts/Enemy/Kogasa/VamKogasa.cs) |
+| 재도전을 기억하는 대화 | [VamDialogManager.cs](Assets/2.%20Survivor/Scripts/VamDialogManager.cs) |
+
+### 3. 요우무 전투
+| 시스템 | 핵심 코드 |
+| --- | --- |
+| 데이터로 짜는 탄막 패턴 | [YoumuPattern.cs](Assets/3.%20Sans/Sans%20Scripts/Pattern/YoumuPattern.cs) |
+| 턴 전투 · 세 갈래 엔딩 | [BattleManager.cs](Assets/3.%20Sans/Sans%20Scripts/BattleManager.cs) · [BattleDialogue.cs](Assets/3.%20Sans/Sans%20Scripts/BattleDialogue.cs) |
+| 플레이어 · 공격 게이지 | [SansPlayer.cs](Assets/3.%20Sans/Sans%20Scripts/SansPlayer.cs) · [AttackMeter.cs](Assets/3.%20Sans/Sans%20Scripts/AttackMeter.cs) |
+
+### 공통 · 방송 연동
+| 시스템 | 핵심 코드 |
+| --- | --- |
+| 대화 진행 (제네릭) | [DialogSystem.cs](Assets/1.%20Cafe/Scripts/DialogSystem.cs) |
+| 씬 겹쳐 열기 · 전환 | [Bossinvitation.cs](Assets/1.%20Cafe/Scripts/Bossinvitation.cs) · [SceneFader.cs](Assets/1.%20Cafe/Scripts/SceneFader.cs) |
+| 치지직 연동 | [ChzzkChatClient.cs](Assets/ChzzkDonation/ChzzkChatClient.cs) · [Chzzkbrowserlogin.cs](Assets/ChzzkDonation/Chzzkbrowserlogin.cs) · [chzzk-login-worker.js](Assets/ChzzkDonation/Server~/chzzk-login-worker.js) |
 
 ---
 
@@ -112,4 +150,4 @@
 - 아이템 조회: 150개 목록을 매번 훑던 선형 검색을 id → 아이템 Dictionary로 바꾸고, 장비가 재료를 바꿀 때는 에셋 참조를 그대로 넘김
 - 무작위 선택: 빈 의자·열린 레시피를 고를 때 매번 List를 만들지 않고 한 번 훑으며 고름(저수지 샘플링). 보스가 빈자리를 기다리는 동안 매 프레임 생기던 할당 제거
 - 매 프레임 도는 코드의 `GetComponent`·제곱근 계산 제거, 애니메이터 파라미터는 문자열 대신 해시
-- 테스트용 단축키(손님·보스 소환)는 `#if UNITY_EDITOR || DEVELOPMENT_BUILD`로 정식 빌드에서 제외
+- 테스트용 단축키(카페 손님·보스 소환, 서바이버 회복·스테이지 이동, 요우무 체력 1)는 `#if UNITY_EDITOR || DEVELOPMENT_BUILD`로 정식 빌드에서 제외

@@ -9,7 +9,7 @@ using UnityEngine.UI;
 ///   빠른 패턴 : BattleManager.testQuickPatterns (패턴 대신 Test Pattern Time 뒤 바로 내 턴)
 ///   무적      : SansPlayerStatus.testNoDeath (맞아도 체력이 안 준다)
 /// 버튼을 눌러도 메뉴의 키보드 선택은 그대로 둔다.
-/// P: 요우무 체력을 1로 만든다(버튼이 숨어 있어도 된다). 다음 공격으로 노말 엔딩을 바로 볼 수 있다.
+/// P: 요우무 체력을 1로 만든다(버튼이 숨어 있어도 된다). 다음 공격으로 노말 엔딩을 바로 볼 수 있다. 에디터·개발 빌드에서만.
 /// </summary>
 public class YoumuTestPanel : MonoBehaviour, IPointerEnterHandler
 {
@@ -18,9 +18,11 @@ public class YoumuTestPanel : MonoBehaviour, IPointerEnterHandler
 
     private void OnEnable()
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD   // 테스트 단축키(P)는 정식 빌드에서 뺀다
         youmuOneKey = new InputAction("TestYoumuOne", InputActionType.Button, "<Keyboard>/p");
         youmuOneKey.performed += _ => { if (YoumuStatus.instance != null) YoumuStatus.instance.currentHealth = 1; };
         youmuOneKey.Enable();
+#endif
     }
 
     private void OnDisable() => youmuOneKey?.Dispose();

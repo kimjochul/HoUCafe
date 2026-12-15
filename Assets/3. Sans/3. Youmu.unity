@@ -24534,7 +24534,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1978803213}
   - component: {fileID: 700001436}
-  - component: {fileID: 1295378797}
   m_Layer: 5
   m_Name: '[Test] Youmu'
   m_TagString: Untagged
@@ -35739,20 +35738,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!114 &1295378797
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 858861889}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dc1041bbbc464b63b4240240f22a0b6d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::YoumuAutoHealTester
-  healAt: 1
-  refillTo: 80
 --- !u!1 &1297947063
 GameObject:
   m_ObjectHideFlags: 0

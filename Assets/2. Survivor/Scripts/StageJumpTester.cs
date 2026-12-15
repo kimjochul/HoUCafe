@@ -75,6 +75,7 @@ public class StageJumpTester : MonoBehaviour
 
     private void OnEnable()
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD   // 테스트 단축키(P, 0~3)는 정식 빌드에서 뺀다
         _healKey = new InputAction("TestHeal", InputActionType.Button, "<Keyboard>/p");
         _healKey.performed += _ => HealFull();
         _healKey.Enable();
@@ -83,6 +84,7 @@ public class StageJumpTester : MonoBehaviour
         for (int i = 0; i <= 3; i++) _stageKey.AddBinding($"<Keyboard>/{i}");
         _stageKey.performed += context => StartStage(int.Parse(context.control.name));
         _stageKey.Enable();
+#endif
     }
 
     private void OnDisable()
